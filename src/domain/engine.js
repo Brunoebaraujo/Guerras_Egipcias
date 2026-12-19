@@ -885,6 +885,10 @@ export function consumirCarta(s, card) {
 }
 
 // ------------------------------ destruição ----------------------------------
+function recordBoardEvent(s, card, kind, from = null) {
+  if (card.revealed) s.history?.push({ kind, from, round: s.round, key: card.key, lane: card.lane, owner: card.owner });
+}
+
 export function destroyList(s, victims) {
   const mumias = [];
   // Snapshot do Poder no momento da morte — ANTES de marcar 'dying', pois as
@@ -895,6 +899,9 @@ export function destroyList(s, victims) {
   if (!s.destroyedPower) s.destroyedPower = [0, 0];
   victims.forEach((v, i) => {
     v.dying = s.effectSeq;
+    // Só dados públicos. Preserva a ocorrência mesmo quando a carta volta à mão.
+    if (v.revealed) s.history?.push({ kind: "death", round: s.round, owner: v.owner,
+      lane: v.lane, key: v.key, power: powerAtDeath[i] });
     s.deaths[v.owner] += 1;
     s.destroyedPower[v.owner] += powerAtDeath[i];
   });
@@ -957,6 +964,7 @@ export function resolveBennuRebirth(s, rng = defaultRng) {
       entryPlays: s.plays[r.owner], enteredRound: s.round, moved: false,
     };
     s.board.push(card);
+    recordBoardEvent(s, card, "return");
     nascidos.push(card);
     // Poder lido do tabuleiro depois de recolocada: inclui faixa, mods retidos e auras.
     pushLog(s, `\u27f3 Bennu renasceu na Via ${lane + 1} do ${SIDE_NAME[r.owner]} (Poder ${power(card, ctxOf(s))}).`);
@@ -1272,6 +1280,7 @@ const PRAGA_EFEITOS = {
       entryPlays: s.plays[oponente], enteredRound: s.round, moved: false, token: true,
     };
     s.board.push(ra);
+    recordBoardEvent(s, ra, "summon");
     pushLog(s, `${byKey[praga.key].nome}: uma Rã brotou na Via ${lane + 1} do ${SIDE_NAME[oponente]}.`);
     return { uid: ra.uid, text: "＋Rã", kind: "debuff", seq: s.effectSeq };
   },
@@ -1460,6 +1469,7 @@ export function resolveSet(s, set, rng = defaultRng, def = byKey[set.key]) {
     }
     const origem = v.lane;
     v.lane = destinos[Math.floor(rng() * destinos.length)];
+    recordBoardEvent(s, v, "move", origem);
     movidas.push({ uid: v.uid, de: origem, para: v.lane });
     pushLog(s, `⇄ ${def.nome} lançou ${byKey[v.key].nome} da Via ${origem + 1} para a Via ${v.lane + 1}.`);
   }
@@ -1927,6 +1937,7 @@ export function invocarFicha(s, { key, owner, lane }) {
     entryPlays: s.plays[owner], enteredRound: s.round, moved: false, token: true,
   };
   s.board.push(ficha);
+  recordBoardEvent(s, ficha, "summon");
   return ficha;
 }
 
@@ -1997,6 +2008,7 @@ export function resolvePurificacao(s, card, def = byKey[card.key], rng = default
     c.lane = livres[Math.floor(rng() * livres.length)];
     c.owner = oponente;
     c.entryPlays = s.plays[oponente];
+    recordBoardEvent(s, c, "transfer", origem);
     transferidas.push(c);
     pushLog(s, `⇄ ${def.nome}: ${byKey[c.key].nome} passou da Via ${origem + 1} do ${SIDE_NAME[card.owner]} para a Via ${c.lane + 1} do ${SIDE_NAME[oponente]}.`);
   }
@@ -2146,6 +2158,7 @@ export function resolveMacaco(s, macaco, rng = defaultRng, def = byKey[macaco.ke
   const destinos = viasComEspaco(s.board, alvo.owner, alvo.lane);
   const origem = alvo.lane;
   alvo.lane = destinos[Math.floor(rng() * destinos.length)];
+  recordBoardEvent(s, alvo, "move", origem);
   pushLog(s, `⇄ ${def.nome} levou ${byKey[alvo.key].nome} da Via ${origem + 1} para a Via ${alvo.lane + 1}.`);
   return { uid: alvo.uid, text: `⇄ Via ${alvo.lane + 1}`, kind: "movimento", seq: s.effectSeq };
 }

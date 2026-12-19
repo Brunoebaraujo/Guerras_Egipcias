@@ -1,10 +1,10 @@
-# Guerras Egípcias VR — demo jogável 2.1.1
+# Guerras Egípcias VR — demo jogável 2.2.0
 
 Partida local completa contra o bot local de nível 1 a 8, com seis rodadas. Usa os módulos originais de regras, efeitos, compra, energia, prioridade, fila de revelação, pontuação e resultado. Sem multiplayer ou contas.
 
 ## Jogar no Quest 2
 
-Abra https://brunoebaraujo.github.io/Guerras_Egipcias/vr/?v=2.1.1 no navegador do Quest e confira **VR / 2.1.1**.
+Abra https://brunoebaraujo.github.io/Guerras_Egipcias/vr/?v=2.2.0 no navegador do Quest e confira **VR / 2.2.0**.
 
 1. Escolha o nível no seletor ou use o botão de nível na mesa. Pressione **Entrar na câmara em VR**. A escolha acontece dentro de uma câmara de pirâmide, diante de uma mesa esculpida em pedra.
 2. Use o controle direito para selecionar **Seu deck** ou **Deck do bot**.

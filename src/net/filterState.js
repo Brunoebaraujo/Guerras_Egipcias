@@ -9,6 +9,7 @@ export function filterStateForSeat(state, seat) {
     round: state.round,
     energy: structuredClone(state.energy),
     board: structuredClone(state.board.filter((card) => card.owner === seat || card.revealed)),
+    history: structuredClone(state.history || []),
     deaths: structuredClone(state.deaths),
     plays: structuredClone(state.plays),
     pendingEnergy: structuredClone(state.pendingEnergy),
@@ -29,7 +30,7 @@ export function filterStateForSeat(state, seat) {
     awaitingAim: structuredClone(state.awaitingAim),
     trevas: structuredClone(state.trevas),
     awaitingPlagueShowcase: state.awaitingPlagueShowcase,
-    log: structuredClone((state.log || []).filter((line) => !/posicionou|recolheu/.test(line))),
+    log: structuredClone((state.log || []).filter((line) => !/posicionou|recolheu|mão|guardou seu Poder/i.test(line))),
     finished: state.finished,
   };
 }

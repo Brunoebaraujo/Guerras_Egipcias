@@ -107,30 +107,21 @@ export default function MainMenu({ onSolo, onMultiplayer, onDecks, onBot }) {
     <div style={{
       minHeight: "100dvh",
       width: "100%",
-      backgroundColor: "#000",
+      background: "radial-gradient(ellipse at top, #14374a, #08111c 55%, #05080e)",
       display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
+      margin: 0,
       position: "relative",
       fontFamily: "ui-sans-serif, system-ui, sans-serif",
       padding: "20px",
       overflow: "auto",
       boxSizing: "border-box",
     }}>
-      {/* Grade 2×2 */}
-      <div style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(2, minmax(120px, 150px))",
-        columnGap: 22,
-        rowGap: 28,
-        maxWidth: 340,
-        width: "100%",
-        justifyContent: "center",
-      }}>
+      <main className="ge-menu">
+        <header><small>DUAT　 /　 2.2</small><h1>Guerras Egípcias</h1><span>Escolha como jogar</span></header>
         {itens.map((item) => (
           <div key={item.key} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, width: "100%" }}>
             <button
-              onClick={item.onClick}
+              aria-label={item.label} onClick={item.onClick}
               style={{
                 width: "100%",
                 aspectRatio: "1 / 1",
@@ -180,7 +171,7 @@ export default function MainMenu({ onSolo, onMultiplayer, onDecks, onBot }) {
           </svg>
           Jogar em VR
         </a>
-      </div>
+      </main>
     </div>
   );
 }

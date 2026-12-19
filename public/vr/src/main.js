@@ -2,13 +2,13 @@ import {LEVELS} from '../game-core/src/domain/bots/levels.js';
 const levelSelect=document.querySelector('#bot-level');
 for(const l of LEVELS)levelSelect.add(new Option(l.label,l.value,false,l.value===4));
 import * as THREE from '../vendor/three.module.min.js';
-import {MatchCore} from './core.js?v=2.1.1';
-import {createWorld} from './scene.js?v=2.1.1';
-import {createCalibration} from './calibration.js?v=2.1.1';
-import {createGauntlet,canInteract} from './hands.js?v=2.1.1';
-import {createDeckBuilder} from './deck-builder.js?v=2.1.1';
-import {createDeckRoom} from './deck-room.js?v=2.1.1';
-import {registerTools} from './webmcp.js?v=2.1.1';
+import {MatchCore} from './core.js?v=2.2.0';
+import {createWorld} from './scene.js?v=2.2.0';
+import {createCalibration} from './calibration.js?v=2.2.0';
+import {createGauntlet,canInteract} from './hands.js?v=2.2.0';
+import {createDeckBuilder} from './deck-builder.js?v=2.2.0';
+import {createDeckRoom} from './deck-room.js?v=2.2.0';
+import {registerTools} from './webmcp.js?v=2.2.0';
 
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
@@ -250,7 +250,7 @@ renderer.setAnimationLoop((time,frame)=>{
 });
 // Public integration seam: all mutations still pass through command validation.
 window.guerrasVR=Object.freeze({
-  version:'2.1.1',events:core,
+  version:'2.2.0',events:core,
   command(type,payload){cancel();const result=core.command(type,payload);say(result.ok?'Estado atualizado.':result.reason);return result;},
   takeScreenshot:scheduleScreenshot,getLastScreenshot:()=>lastScreenshot,getPlacement:()=>calibration.report(),getState:()=>core.snapshot(),getMetrics:()=>({...lastStats}),
 });
