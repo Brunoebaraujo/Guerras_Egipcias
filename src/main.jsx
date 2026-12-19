@@ -6,19 +6,20 @@ import App from "./App.jsx";
 import ErrorBoundary from "./ErrorBoundary.jsx";
 import { installGlobalErrorCapture } from "./telemetry.js";
 import "./index.css";
-// In a standalone iPhone window, dvh can already exclude the status bar.
-// Use the full screen only for a full-width portrait app, never a browser tab.
+// The installed app may have less drawable space than the physical screen.
 function syncInstalledViewport() {
   const root = document.documentElement;
   const { width, height } = window.screen;
-  const gap = height - window.innerHeight;
-  const standalone = navigator.standalone === true && height > width &&
-    Math.abs(window.innerWidth - width) <= 1 && gap >= -1 && gap <= height * 0.15;
-  if (standalone) {
-    root.style.setProperty("--viewport-height", height + "px");
+  if (height > width && Math.abs(window.innerWidth - width) <= 1) {
+    const visual = window.visualViewport;
+    const visible = visual?.scale === 1 && visual.height > 0
+      ? Math.min(window.innerHeight, visual.height) : window.innerHeight;
+    root.style.setProperty("--visible-height", Math.floor(visible) + "px");
+    root.style.setProperty("--screen-height", height + "px");
     root.dataset.installedPortrait = "true";
   } else {
-    root.style.removeProperty("--viewport-height");
+    root.style.removeProperty("--visible-height");
+    root.style.removeProperty("--screen-height");
     delete root.dataset.installedPortrait;
   }
 }
