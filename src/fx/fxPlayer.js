@@ -27,6 +27,28 @@ const notes={
 function sound(e,volume){
   if(!audio||audio.state!=="running"||!volume)return;
   const freqs=notes[e.kind],duration=e.ms/1000;
+  // Filtered noise supplies the snap, sand and cloth behind the pitches.
+  const texture={sobek:[1450,.39,.23],set:[640,0,.8],mumia:[3600,.07,.58],sekhmet:[900,.17,.44],hathor:[6500,.04,.22]}[e.kind];
+  if(texture){
+    const [hz,offset,span]=texture;
+    const start=audio.currentTime+duration*offset,len=duration*span;
+    const buf=audio.createBuffer(1,Math.ceil(audio.sampleRate*len),audio.sampleRate);
+    const samples=buf.getChannelData(0);
+    let seed=17;
+    for(let i=0;i<samples.length;i++){
+      seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+      samples[i]=seed/2147483648-1;
+    }
+    const noise=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();
+    noise.buffer=buf;filter.type="bandpass";
+    filter.frequency.setValueAtTime(hz,start);
+    filter.frequency.exponentialRampToValueAtTime(hz*.32,start+len);
+    gain.gain.setValueAtTime(0,start);
+    gain.gain.linearRampToValueAtTime(volume*(e.kind==="sobek"? .7:.21),start+len*.1);
+    gain.gain.exponentialRampToValueAtTime(.0001,start+len);
+    noise.connect(filter).connect(gain).connect(audio.destination);
+    noise.start(start);
+  }
   freqs.forEach((hz,i)=>{
     const start=audio.currentTime+duration*(i*.15+(e.kind==="sobek"? .38:0));
     const osc=audio.createOscillator(),env=audio.createGain();
@@ -40,7 +62,7 @@ function sound(e,volume){
   });
 }
 
-export function play(canvas,list,base,{budget=Infinity,refresh,done,preview=false}={}){
+export function play(canvas,list,base,{budget=Infinity,refresh,done,preview=false,manual=false}={}){
   const prefs=settings(), reduced=prefs.reduced||window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const timeline=schedule(list,prefs.mode,reduced?Math.min(340,budget):budget);
   const ctx=canvas.getContext("2d"),ratio=preview?1:canvas.width/(canvas.clientWidth||canvas.width);
@@ -50,11 +72,12 @@ export function play(canvas,list,base,{budget=Infinity,refresh,done,preview=fals
   let id,finished=false;
   function cancel(){
     if(finished)return;
-    finished=true;cancelAnimationFrame(id);
+    finished=true;if(!manual)cancelAnimationFrame(id);
     ctx.clearRect(0,0,canvas.width,canvas.height);
     done?.();
   }
-  function tick(now){
+  function tick(now=performance.now()){
+    if(finished)return;
     const elapsed=now-start;
     if(elapsed>=timeline.length){cancel();return;}
     ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -66,8 +89,8 @@ export function play(canvas,list,base,{budget=Infinity,refresh,done,preview=fals
       }
       paint(ctx,e,(elapsed-e.start)/e.ms,art,reduced);
     }
-    ctx.restore();refresh?.();id=requestAnimationFrame(tick);
+    ctx.restore();refresh?.();if(!manual)id=requestAnimationFrame(tick);
   }
-  id=requestAnimationFrame(tick);
-  return {cancel,length:timeline.length};
+  if(!manual)id=requestAnimationFrame(tick);
+  return {cancel,tick,length:timeline.length};
 }

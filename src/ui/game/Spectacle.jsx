@@ -47,7 +47,7 @@ export function useSpectacle(g,active,fast=false,seat){
     const hidden=[];
     for(const e of list){
       if(e.kind==="sekhmet")e.center=point(card(g.lastReveal.uid)?.closest("[data-fx-board]"));
-      if(e.kind==="set" && e.uid!=null){
+      if(e.kind==="set" && e.uid!=null && e.targets.length && !settings().reduced && !window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches){
         const el=card(e.uid);
         if(el){hidden.push(el);el.style.visibility="hidden";}
       }
@@ -77,17 +77,22 @@ function demo(kind){
 }
 function Stage({kind,replay}){
   const ref=useRef();
+  const [settled,settle]=useState(false);
   useEffect(()=>{
     const list=demo(kind);
     if(kind==='heka'||kind==='bennu')list[0].demoFirst=true;
-    const player=play(ref.current,list,base,{preview:true});
-    return player.cancel;
+    let active=true;
+    const player=play(ref.current,list,base,{preview:true,done:()=>{if(active)settle(true);}});
+    return ()=>{active=false;player.cancel();};
   },[kind,replay]);
   const list=demo(kind);
-  const cards=[[a,kind]];
-  if(kind==="set")for(const e of list)cards.push([e.from,e.sprite]);
-  else if(kind==="sekhmet")cards.push([z,"arqueiro"],[v,"arqueiro"],[d,"arqueiro"]);
-  else if(!["mumia","bennu"].includes(kind))for(const target of list.at(-1).targets)if(target!==a)cards.push([target,"servo"]);
+  const cards=[[settled && ["mumia","bennu"].includes(kind)?list.at(-1).targets[0]:a,kind]];
+  if(kind==="set")for(const e of list)cards.push([settled?e.targets[0]:e.from,e.sprite]);
+  else if(kind==="sekhmet"){
+    cards.push([z,"arqueiro"]);
+    if(!settled)cards.push([v,"arqueiro"],[d,"arqueiro"]);
+  }
+  else if(!(settled&&["sobek","isfet"].includes(kind)) && !["mumia","bennu"].includes(kind))for(const target of list.at(-1).targets)if(target!==a)cards.push([target,"servo"]);
   return <div className="fx-stage">
     {cards.map(([p,key],i)=><img key={i} alt={names[key]||byKey[key]?.nome||""} style={{left:p.x/5.4+"%",top:p.y/2.6+"%"}} src={base+"cartas/256/"+byKey[key].arte+".webp"}/>)}
     <canvas width="540" height="260" ref={ref} aria-hidden="true"/>
@@ -108,7 +113,7 @@ export function Effects({gallery=false}){
     <dialog className="fx-dialog" ref={ref} aria-label="Animações" onClose={()=>repeat(0)}>
       <header><strong>DUAT / 2.3 · {gallery?"Lote 01":"Efeitos"}</strong><button onClick={()=>ref.current.close()}>Fechar</button></header>
       {gallery&&replay>0&&<>
-        <Stage kind={kind} replay={replay}/>
+        <Stage key={replay} kind={kind} replay={replay}/>
         <div className="fx-choices">{Object.keys(durations).map(k=><button key={k} aria-pressed={kind===k} onClick={()=>{choose(k);repeat(n=>n+1);}}>{names[k]}</button>)}</div>
         <p>{byKey[kind].texto}</p>
         <button className="fx-replay" onClick={()=>repeat(n=>n+1)}>↻ Repetir · {names[kind]}</button>

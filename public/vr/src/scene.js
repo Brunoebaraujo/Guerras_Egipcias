@@ -118,6 +118,7 @@ export function createWorld(scene){
   function highlight(valid=[],hover=null){slots.forEach((s,i)=>slotMesh.setColorAt(i,hover!==null&&s.side===0&&s.lane===hover?hoverColor:valid.includes(s.id)?validColor:baseColors[s.side]));slotMesh.instanceColor.needsUpdate=true;}
   let anubisSlot=null,hologramElapsed=0;
   function update(delta){
+    if(layer.visible)player?.tick();
     if(!hologram.visible)return;hologramElapsed+=Math.max(0,delta);
     const progress=Math.min(1,hologramElapsed/1.8);
     hologram.scale.setScalar(.32*Math.min(1,.2+progress*6));
@@ -144,7 +145,7 @@ export function createWorld(scene){
     if(!list.length)return;
     for(const e of list)if(e.kind==='sekhmet')e.center={x:384,y:288};
     player?.cancel();layer.visible=true;fxTexture.needsUpdate=true;
-    player=play(surface,list,new URL('../../',import.meta.url).href,{budget:760,
+    player=play(surface,list,new URL('../../',import.meta.url).href,{budget:760,manual:true,
       refresh:()=>{const time=performance.now();if(time-lastPaint>32){lastPaint=time;fxTexture.needsUpdate=true;}},
       done:()=>{layer.visible=false;}});
   }
