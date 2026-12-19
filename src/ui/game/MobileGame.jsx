@@ -1,3 +1,4 @@
+import { LaneReadout, MobileBook } from "./Chronicle.jsx";
 import React, { useEffect, useRef } from "react";
 import { ARCH_COLOR, GLYPH, SIDE_NAME, byKey, custoDe, laneScore } from "../../engine.js";
 import { MiniCard, mBtnBig, mBtnSm } from "./DesktopGameComponents.jsx";
@@ -185,25 +186,25 @@ function MHandCard({ h, side, tone, g, sel, setSel, disabled, onZoom }) {
   }, [drawn]);
   return (
     <div ref={ref} className={drawn ? "duat-draw" : ""} style={{
-      position: "relative", flex: "1 1 0", minWidth: 0, maxWidth: 68, borderRadius: 6, background: "#1c1917",
+      position: "relative", flex: "1 0 62px", minWidth: 62, maxWidth: 86, borderRadius: 6, background: "#1c1917",
       border: isSel ? `2px solid ${accent}` : "1px solid #44403c", opacity: disabled ? 0.5 : afford ? 1 : 0.55,
       overflow: "hidden",
     }}>
       <button disabled={disabled} onClick={() => setSel(isSel ? null : { side, hid: h.hid })}
         style={{ display: "block", textAlign: "left", width: "100%", padding: 0, background: "none", border: "none", cursor: disabled ? "default" : "pointer" }}>
-        <div style={{ position: "relative", width: "100%", height: 38, background: "#000" }}>
+        <div style={{ position: "relative", width: "100%", height: "clamp(46px,7dvh,65px)", background: "#000" }}>
           {art
             ? <img {...art} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: def.arteFoco || "center", opacity: afford ? 1 : 0.7 }} />
             : <div className={ARCH_COLOR[def.arch]} style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}>{GLYPH[def.arch]}</div>}
           <span style={{ position: "absolute", top: 2, left: 2, fontSize: 9, fontWeight: 800, color: custo > def.custo ? "#fda4af" : "#fde68a", textShadow: "0 1px 2px #000" }}>{custo}⚡</span>
         </div>
         <div style={{ padding: "2px 4px 3px" }}>
-          <div className={ARCH_COLOR[def.arch]} style={{ fontSize: 10, lineHeight: 1.1, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{def.nomeCurto}</div>
+          <div className={ARCH_COLOR[def.arch]} style={{ fontSize: 10, lineHeight: 1.1, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{def.nomeCurto || def.nome}</div>
           <div style={{ fontSize: 8.5, color: "#a8a29e", marginTop: 0.5 }}>{faixa}</div>
         </div>
       </button>
       <button onClick={(e) => { e.stopPropagation(); onZoom(h); }} title="Ampliar"
-        style={{ position: "absolute", top: 1, right: 1, fontSize: 9, color: "#e7e5e4", background: "rgba(0,0,0,.5)", borderRadius: 3, border: "none", cursor: "pointer", lineHeight: 1, padding: "1px 2px" }}>🔍</button>
+        style={{ position: "absolute", top: 1, right: 1, width: 28, height: 28, fontSize: 13, color: "#e7e5e4", background: "rgba(0,0,0,.5)", borderRadius: 3, border: "none", cursor: "pointer", lineHeight: 1, padding: "2px" }}>🔍</button>
     </div>
   );
 }
@@ -301,6 +302,7 @@ function GameMobile(p) {
         <span style={{ marginLeft: "auto" }}>⚡<b style={{ color: "#fcd34d" }}>{g.energy[0]}</b>/<b style={{ color: "#7dd3fc" }}>{g.energy[1]}</b></span>
       </div>
 
+      {sel && planning && <LaneReadout g={g} sel={sel} />}
       {/* Em mobile, mostrar só mensagens críticas (conexão, trevas, mira).
           Mensagens contextuais (toque numa via, escaravelho) são removidas para ganhar espaço. */}
       {msg && <MBanner tone="rose">{msg}</MBanner>}
@@ -348,7 +350,7 @@ function GameMobile(p) {
         </>
       )}
 
-      <div style={{ display: "flex", gap: 4, padding: "4px 6px", borderTop: "1px solid #292524", position: "sticky", bottom: 0, background: "#0c0a09", zIndex: 20 }}>
+      <div className="ge-dock" style={{ display: "flex", gap: 5, padding: "6px 6px calc(6px + env(safe-area-inset-bottom))", borderTop: "1px solid #292524", position: "sticky", bottom: 0, background: "#0c0a09", zIndex: 20 }}>
         {planning && (online
           ? <button onClick={startReveal} disabled={myReady} style={{ ...mBtnBig, background: myReady ? "#292524" : "#059669", color: myReady ? "#a8a29e" : "#0c0a09", fontSize: 11 }}>{myReady ? "Aguardando…" : "Pronto ✓"}</button>
           : <button onClick={startReveal} style={{ ...mBtnBig, background: "#059669", color: "#0c0a09", fontSize: 11 }}>Revelar</button>)}
@@ -359,7 +361,7 @@ function GameMobile(p) {
             {g.round >= 6 ? "Encerrando…" : "Seguindo…"}
           </span>)}
         {g.finished && <span style={{ ...mBtnBig, background: "#1c1917", color: "#fde68a", textAlign: "center", border: "1px solid #b45309", fontSize: 10 }}>{resultLabel(g)}</span>}
-        {copiarLog && <button onClick={copiarLog} onContextMenu={(e) => { e.preventDefault(); baixarLog?.(); }} style={mBtnSm} title="Copiar registro da partida (toque longo: baixar)">📋</button>}
+        <MobileBook g={g} copy={hideSide != null && !g.finished ? null : copiarLog} download={baixarLog} />
         {online
           ? <button onClick={reset} style={mBtnSm} title="Sair da partida">⏲</button>
           : <><button onClick={reset} style={mBtnSm} title="Reiniciar">↺</button>

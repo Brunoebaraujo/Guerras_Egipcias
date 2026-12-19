@@ -1,3 +1,5 @@
+import { Chronicle, LaneReadout } from "./game/Chronicle.jsx";
+import { DeckTools } from "./decks/DeckTools.jsx";
 import React, { useState, useRef, useEffect } from "react";
 import Carta from "../Carta.jsx";
 import MainMenu from "../MainMenu.jsx";
@@ -144,7 +146,7 @@ export default function App() {
   // Interface: "auto" segue a largura da tela; o usuário pode forçar uma delas.
   const vw = useViewport();
   const [forceView, setForceView] = useState("auto");   // "auto" | "mobile" | "desktop"
-  const isMobile = forceView === "auto" ? vw < 820 : forceView === "mobile";
+  const isMobile = forceView === "auto" ? vw < 960 : forceView === "mobile";
 
   // O passo seguinte espera a animação terminar. Sem isso, uma distribuição de
   // bênçãos em varias ondas era cortada no meio pelo avanco automatico.
@@ -590,19 +592,19 @@ export default function App() {
             <button onClick={() => setLibModal({ side, focusSave: true })} className="px-2 py-1 rounded bg-emerald-800 hover:bg-emerald-700 text-xs text-emerald-100">💾 Salvar</button>
             <button onClick={() => setLibModal({ side, focusSave: false })} className="px-2 py-1 rounded bg-indigo-800 hover:bg-indigo-700 text-xs text-indigo-100">📂 Meus decks{libDecks.length ? ` (${libDecks.length})` : ""}</button>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1">
-            {COLLECTION.map((def) => {
+          <DeckTools selected={cur} cards={COLLECTION}>{cards => <div className="grid grid-cols-2 sm:grid-cols-3 gap-1">
+            {cards.map((def) => {
               const on = cur.includes(def.key);
               const ring = on ? (side === 0 ? "border-amber-400 ring-2 ring-amber-400" : "border-sky-400 ring-2 ring-sky-400") : "border-stone-700 hover:border-stone-500";
               return (
-                <button key={def.key} onClick={() => toggleCard(side, def.key)} title={def.texto || "Carta base (sem efeito)"}
+                <button key={def.key} aria-pressed={on} onClick={() => toggleCard(side, def.key)} title={def.texto || "Carta base (sem efeito)"}
                   className={`text-left rounded border p-1 bg-stone-800 ${ring} ${on ? "" : "opacity-80"}`}>
                   <div className={`text-xs ${ARCH_COLOR[def.arch]} overflow-hidden`}>{on ? "✓ " : ""}{GLYPH[def.arch]} {def.nome}</div>
                   <div className="text-xs text-stone-400 mt-0.5">{def.custo}⚡ · P{def.poder} · {def.tipo}</div>
                 </button>
               );
             })}
-          </div>
+          </div>}</DeckTools>
         </div>
       );
     };
@@ -735,15 +737,15 @@ export default function App() {
       <div className="flex gap-3 p-3 sm:p-4" style={{ height: "100dvh", boxSizing: "border-box" }}>
 
         {/* ============ COLUNA ESQUERDA: painel de controle ============ */}
-        <aside className="flex flex-col gap-3" style={{ width: 380, flex: "0 0 380px", height: "100%", minHeight: 0 }}>
+        <aside className="ge-rail">
 
           {/* 1. Cabeçalho + controles */}
           <div className="rounded-lg border border-stone-700 p-3" style={{ backgroundColor: "#1c1a17", flex: "0 0 auto" }}>
             <div className="mb-2">
               <h1 className="text-xl font-bold tracking-widest text-amber-200">
-                𓂀 Guerras Egípcias <span className="text-stone-500 text-sm font-normal tracking-normal">· playtest</span>
+                𓂀 Guerras Egípcias <span className="text-stone-500 text-sm font-normal tracking-normal">· 2.2</span>
               </h1>
-              <p className="text-xs text-stone-400 mt-0.5">Revelação por prioridade · abre com 3 · compra 1/rodada · clique numa carta para ampliá-la</p>
+              <p className="text-xs text-stone-400">O lado com prioridade revela primeiro.</p>
             </div>
 
             {/* Estado + prioridade */}
@@ -799,38 +801,15 @@ export default function App() {
             {msg && <div className="mt-2 px-2 py-1.5 rounded bg-rose-950 border border-rose-800 text-rose-200 text-xs">{msg}</div>}
           </div>
 
-          {/* 2. Como jogar */}
-          <div className="rounded-lg border border-stone-700 p-3" style={{ backgroundColor: "#1c1a17", flex: "0 0 auto" }}>
-            <h3 className="text-xs uppercase tracking-widest text-stone-400 mb-2">Como jogar no tabuleiro</h3>
-            <ul className="text-xs text-stone-400 space-y-1 list-disc pl-4">
-              <li>Selecione uma carta na mão e clique na <b>área da via</b> (retângulo de pedra) para posicioná-la.</li>
-              <li>O <b>disco claro</b> de cada via mostra a soma de poder daquele lado — o líder ganha um anel na cor do lado.</li>
-              <li>Clique em qualquer carta (mão ou mesa) para <b>ampliá-la</b> com efeito e lore.</li>
-              <li>Escaravelho ⇄: na rodada seguinte, clique nele e depois em outra via para movê-lo.</li>
-              <li>⚖ na faixa do rio indica que a Maat prende a via ao poder impresso.</li>
-            </ul>
-          </div>
-
-          {/* 3. Registro da partida — ocupa o resto e rola sozinho */}
-          <div className="rounded-lg border border-stone-700 p-3 flex flex-col" style={{ backgroundColor: "#1c1a17", flex: "1 1 auto", minHeight: 0 }}>
-            <div className="flex items-center justify-between mb-2" style={{ flex: "0 0 auto" }}>
-              <h3 className="text-xs uppercase tracking-widest text-stone-400">Registro da partida</h3>
-              <div className="flex gap-1">
-                <button onClick={copiarLog} className="text-[10px] px-2 py-0.5 rounded border border-stone-600 text-stone-300 hover:bg-stone-700">Copiar</button>
-                <button onClick={baixarLog} className="text-[10px] px-2 py-0.5 rounded border border-stone-600 text-stone-300 hover:bg-stone-700">Baixar</button>
-              </div>
-            </div>
-            <div className="space-y-1 overflow-y-auto text-sm text-stone-300 pr-1" style={{ flex: "1 1 auto", minHeight: 0 }}>
-              {g.log.map((l, i) => (<div key={i} className={i === 0 ? "text-stone-100" : "text-stone-400"}>{l}</div>))}
-            </div>
-          </div>
+          <LaneReadout g={g} sel={sel} />
+          <Chronicle g={g} copy={vsBot && !g.finished ? null : copiarLog} download={baixarLog} />
         </aside>
 
         {/* ============ COLUNA DO MEIO: mãos em grade ============
             Lado A no topo, Lado B na base — cada mão vira uma grade de
             miniaturas que rola sozinha se ficar longa. Tirar as mãos de cima e
             de baixo do tabuleiro devolve TODA a altura vertical para ele. */}
-        <div className="flex flex-col gap-2" style={{ width: 232, flex: "0 0 232px", height: "100%", minHeight: 0 }}>
+        <div className="flex flex-col gap-2" style={{ width: "clamp(156px,17vw,232px)", flex: "0 0 auto", height: "100%", minHeight: 0 }}>
           <div className="flex flex-col" style={{ flex: "1 1 50%", minHeight: 0 }}>
             <Hand side={0} tone="amber" g={g} sel={sel} setSel={setSel} disabled={!planning || aim || moving} onZoom={zoomHand}
               hidden={!!vsBot && vsBot.side === 0} />

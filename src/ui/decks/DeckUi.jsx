@@ -1,3 +1,4 @@
+import { DeckTools } from "./DeckTools.jsx";
 import React, { memo, useEffect, useRef, useState } from "react";
 import Carta from "../../Carta.jsx";
 import { ARCH_COLOR, CARDS, GLYPH, OUTORGAS, PRAGAS, TOKENS, SIDE_NAME, byKey, shuffled } from "../../engine.js";
@@ -86,9 +87,16 @@ const ALTURA_LINHA_PALPITE = 56;
  * grade re-renderiza a cada carta escolhida, então isso vira atraso no clique.
  * Reaproveita a mesma conta de janela da Galeria (`../janela.js`).
  */
-function GradeSelecaoCartas({ cartas = COLLECTION, selecionadas, accent, colunas, onEscolher }) {
+function GradeSelecaoCartas({ cartas = COLLECTION, ...props }) {
+  return <DeckTools cards={cartas} selected={props.selecionadas}>{filtered =>
+    <CardWindow {...props} cartas={filtered} />}</DeckTools>;
+}
+
+function CardWindow({ cartas, selecionadas, accent, colunas, onEscolher }) {
   const ref = useRef(null);
   const primeiroRef = useRef(null);
+  const keys = cartas.map(c=>c.key).join(",");
+  useEffect(() => { if (ref.current) ref.current.scrollTop = 0; }, [keys]);
   const [medida, setMedida] = useState(null);   // { colunas, alturaLinha }
   const [janela, setJanela] = useState(null);   // null = monta tudo
 

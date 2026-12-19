@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.min.js';
-import {CARD_CATALOG,DECK_SIZE,validateDecks} from './core.js?v=2.1.1';
-import {effectivePresets,initialDecks} from './deck-builder.js?v=2.1.1';
-import {createInspection} from './cards.js?v=2.1.1';
+import {CARD_CATALOG,DECK_SIZE,validateDecks} from './core.js?v=2.2.0';
+import {effectivePresets,initialDecks} from './deck-builder.js?v=2.2.0';
+import {createInspection} from './cards.js?v=2.2.0';
 
 const STORAGE_KEY='ge_vr_deck_selection',catalog=[...CARD_CATALOG],FILTERS=[{label:'TODAS',accept:()=>true},...Array.from({length:7},(_,cost)=>({label:`CUSTO ${cost}`,accept:card=>card.cost===cost}))];
 function box(parent,x,y,z,w,h,d,color){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.9,metalness:0}));mesh.position.set(x,y,z);parent.add(mesh);return mesh;}

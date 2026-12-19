@@ -1,3 +1,4 @@
+import { Chronicle, LaneReadout } from "../game/Chronicle.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { CARD_KEYS, CONTENT_SIG, SIDE_NAME, byKey, cartaTemEfeito, ctxOf, custoDe, decomporPartes, laneWins, power } from "../../engine.js";
 import { isAimable as podeMirar } from "../../match.js";
@@ -143,7 +144,7 @@ function OnlineGame({ send, data, note, onLeave }) {
       <div className="flex gap-3 p-3 sm:p-4" style={{ height: "100dvh", boxSizing: "border-box" }}>
 
         {/* ============ COLUNA ESQUERDA: painel de controle ============ */}
-        <aside className="flex flex-col gap-3" style={{ width: 380, flex: "0 0 380px", height: "100%", minHeight: 0 }}>
+        <aside className="ge-rail">
           <div className="rounded-lg border border-stone-700 p-3" style={{ backgroundColor: "#1c1a17", flex: "0 0 auto" }}>
             <div className="mb-2">
               <h1 className="text-xl font-bold tracking-widest text-amber-200">
@@ -195,12 +196,14 @@ function OnlineGame({ send, data, note, onLeave }) {
             )}
             {msg && <div className="mt-2 px-2 py-1.5 rounded bg-rose-950 border border-rose-800 text-rose-200 text-xs">{msg}</div>}
           </div>
+          <LaneReadout g={g} sel={sel} />
+          <Chronicle g={g} />
         </aside>
 
         {/* ============ COLUNA DO MEIO: mãos rotacionadas ============
             Multiplayer: adversário em cima (topSide), jogador em baixo (bottomSide)
             Em single player seria lado 0 em cima, lado 1 em baixo. */}
-        <div className="flex flex-col gap-2" style={{ width: 232, flex: "0 0 232px", height: "100%", minHeight: 0 }}>
+        <div className="flex flex-col gap-2" style={{ width: "clamp(156px,17vw,232px)", flex: "0 0 auto", height: "100%", minHeight: 0 }}>
           <div className="flex flex-col" style={{ flex: "1 1 50%", minHeight: 0 }}>
             {/* Adversário (topo) — mão filtrada pelo servidor (vazia) */}
             <Hand side={topSide} tone={topSide === 0 ? "amber" : "sky"} g={g} sel={sel} setSel={setSel} disabled={true} onZoom={zoomHand} />

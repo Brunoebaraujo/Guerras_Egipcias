@@ -39,7 +39,7 @@ import {
   laneWins, matchResult, snapshotTabuleiro, buildRevealQueue,
   resolveBennuRebirth, applyPendingBuff, onEnterBlocked, aplicarBencao,
   viaCheia, podeSerAlvo, acharEcoAlvo, temEntradaCopiavel, emJogo, aplicarVeneno,
-  power, ctxOf, cartaTemEfeito, efeitoDe, marcarJogadaNaVia, jogouNaVia,
+  power, ctxOf, laneScore, cartaTemEfeito, efeitoDe, marcarJogadaNaVia, jogouNaVia,
   aplicarReacaoAliadoNaVia,
 } from "../domain/engine.js";
 import { createRng, defaultRng, randomSeed, shuffleWithRng } from "../domain/rng.js";
@@ -219,7 +219,7 @@ export function freshMatch(lists, { rng: injectedRng, seed = randomSeed(), openi
     lastReveal: null, effect: null, effectSeq: 0, awaitingAim: null, trevas: null,
     awaitingPlagueShowcase: null,
     random: ownedRng ? ownedRng.snapshot() : null,
-    log: [linha], trace: [linha], finished: false,
+    history: [], log: [linha], trace: [linha], finished: false,
   };
   for (const side of [0, 1]) {
     const extras = listas[side].length - lists[side].length;
@@ -423,6 +423,7 @@ const ACTIONS = {
     const s = clone(g);
     const c = s.board.find((x) => x.uid === uid);
     c.lane = lane; c.moved = true;
+    if (c.revealed) s.history?.push({ kind: "move", round: s.round, owner: side, lane, key: c.key });
     pushLog(s, `${SIDE_NAME[side]} moveu ${byKey[c.key].nome} para a Via ${lane + 1}.`);
     return ok(s);
   },
@@ -517,6 +518,8 @@ const ACTIONS = {
         name: "marcar-revelacao",
         run: ({ state, card: revealedCard }) => {
           revealedCard.revealed = true;
+          state.history?.push({ kind: "reveal", round: state.round, owner: revealedCard.owner,
+            lane: revealedCard.lane, key: revealedCard.key });
           state.effectSeq = (state.effectSeq || 0) + 1;
           revealedCard.revealSeq = state.effectSeq;
           state.lastReveal = { uid: revealedCard.uid, seq: state.effectSeq };
@@ -756,6 +759,9 @@ const ACTIONS = {
        rodada ele é a última coisa que acontece antes da apuração, e o -1 da
        Mosca entra na conta das vias. */
     resolverFimDeRodada(s, rng);
+    const finalCtx = ctxOf(s);
+    s.history?.push({ kind: "score", round: s.round, lanes: [0, 1, 2].map(lane =>
+      [laneScore(finalCtx, lane, 0), laneScore(finalCtx, lane, 1)]) });
     if (s.round >= MAX_ROUND) return ACTIONS.finish(s, _a, rng);
     s.trace = [...(s.trace || []), snapshotTabuleiro(s, `--- fim da rodada ${s.round} ---`)];
     s.round += 1;

@@ -318,20 +318,27 @@ export function ZoomModal({ zoom, onClose, onToggleActivate }) {
   const shown = current != null ? current : printed + (baked || 0);
   const w = Math.min(320, typeof window !== "undefined" ? window.innerWidth * 0.78 : 320);
   const isHu = cartaTemEfeito(def, "activateTransferPower");
+  const dialog = useRef(null);
+  useEffect(() => {
+    const el = dialog.current;
+    el?.showModal?.();
+    return () => el?.close?.();
+  }, []);
   return (
-    <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 50, background: "rgba(0,0,0,.72)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, cursor: "zoom-out" }}>
+    <dialog ref={dialog} aria-label={def.nome} className="ge-zoom" onCancel={onClose} onClick={onClose}>
       <div className="duat-zoom" onClick={(e) => e.stopPropagation()} style={{ cursor: "default" }}>
         <Carta nome={def.nome} custo={zoom.custo != null ? zoom.custo : def.custo} poder={shown} tipo={def.tipo}
           efeito={def.texto} lore={def.lore} arch={def.arch} arte={def.arte} arteFoco={def.arteFoco} ordem={def.ordem} width={w} />
         <div className="text-center mt-2 text-sm text-stone-300" style={{ maxWidth: w }}>
           <div>{sub}</div>
+          <p className="ge-print">{def.texto || "Sem habilidade."}</p>
           {onReturn && (
             <button onClick={onReturn}
               className="mt-2 w-full rounded border border-amber-500/60 bg-amber-500/10 px-3 py-2 text-sm text-amber-200 hover:bg-amber-500/20">
               ↩ Retornar para a mão
             </button>
           )}
-          {isHu && onToggleActivate && !jaBufou && (
+          {isHu && cardUid != null && onToggleActivate && !jaBufou && (
             <button onClick={() => {
               onToggleActivate(cardUid, cardOwner);
               onClose();
@@ -344,7 +351,7 @@ export function ZoomModal({ zoom, onClose, onToggleActivate }) {
           <div className="text-xs text-stone-400 mt-0.5">
             Impresso {def.poder}{(baked || 0) !== 0 ? ` · Faixa ${baked > 0 ? "+" : ""}${baked}` : ""}{current != null && current !== printed + baked ? ` · Atual ${current}` : ""}
           </div>
-          {partes && partes.length > 1 && (
+          {partes && partes.length > 0 && (
             <div className="mt-2 text-left rounded border border-stone-700 bg-stone-900/70 px-2 py-1.5" style={{ maxWidth: w }}>
               <div className="text-[10px] uppercase tracking-widest text-stone-500 mb-1">Composição do poder</div>
               {partes.map((p, i) => (
@@ -353,7 +360,7 @@ export function ZoomModal({ zoom, onClose, onToggleActivate }) {
                     {p.label}{p.tipo === "continuo" ? " · contínuo" : p.tipo === "inerte" ? " · inerte" : p.tipo === "suspenso" ? " · suspenso" : ""}
                   </span>
                   <span className={`tabular-nums ${PART_COLOR[p.tipo]}`}>
-                    {p.tipo === "base" || p.tipo === "maat" ? p.val || ""
+                    {p.tipo === "base" || p.tipo === "maat" ? p.val ?? ""
                       : p.tipo === "suspenso" ? `(${p.origVal > 0 ? "+" : ""}${p.origVal})`
                       : `${p.val > 0 ? "+" : ""}${p.val}`}
                   </span>
@@ -367,7 +374,7 @@ export function ZoomModal({ zoom, onClose, onToggleActivate }) {
           <button onClick={onClose} className="mt-2 px-3 py-1.5 rounded bg-stone-700 hover:bg-stone-600 text-xs">Fechar</button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 

@@ -69,3 +69,33 @@ test("laboratório processa uma dupla com lados alternados",async({page})=>{
   await expect(page.getByText(/2 partidas ·/)).toBeVisible();
   await expect(page.getByLabel("Etapa da partida")).toBeVisible();
 });
+
+test("histórico, Duat e ergonomia da mesa",async({page})=>{
+  await openMainMenu(page);
+  await page.getByTitle("Solo (Hotseat)").click();
+  const mobile = page.viewportSize().width < 960;
+  if(mobile) await page.getByRole("button",{name:"Histórico",exact:true}).click();
+  const book=page.getByRole("region",{name:"Diário da partida"});
+  await book.getByRole("button",{name:/Duat/}).click();
+  await expect(book.getByText(/Nenhuma destruição/)).toBeVisible();
+  await book.getByRole("button",{name:"Histórico"}).click();
+  if(mobile) await page.getByRole("button",{name:/Fechar/}).click();
+  await page.getByRole("button",{name:"Revelar",exact:true}).click();
+  await expect(page.getByText(/R 2$|^2\/6$/).first()).toBeVisible({timeout:18000});
+  if(mobile) await page.getByRole("button",{name:"Histórico",exact:true}).click();
+  await book.getByLabel("Filtrar rodada").selectOption("1");
+  await expect(book.getByText("Fim da rodada")).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+});
+
+test("busca sem acento, curva de energia e limpeza de filtros",async({page})=>{
+  await openMainMenu(page);
+  await page.getByTitle("Decks").click();
+  const box=page.getByLabel("Buscar cartas").first();
+  await box.fill("moises");
+  await expect(page.getByText(/Moisés, Portador/).first()).toBeVisible();
+  await page.getByRole("button",{name:/Custo 4,/}).first().click();
+  await expect(page.getByText("Nenhuma carta encontrada").first()).toBeVisible();
+  await page.getByRole("button",{name:"Limpar filtros"}).first().click();
+  await expect(box).toHaveValue("");
+});

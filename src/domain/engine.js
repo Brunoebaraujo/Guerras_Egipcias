@@ -895,6 +895,9 @@ export function destroyList(s, victims) {
   if (!s.destroyedPower) s.destroyedPower = [0, 0];
   victims.forEach((v, i) => {
     v.dying = s.effectSeq;
+    // Só dados públicos. Preserva a ocorrência mesmo quando a carta volta à mão.
+    if (v.revealed) s.history?.push({ kind: "death", round: s.round, owner: v.owner,
+      lane: v.lane, key: v.key, power: powerAtDeath[i] });
     s.deaths[v.owner] += 1;
     s.destroyedPower[v.owner] += powerAtDeath[i];
   });
