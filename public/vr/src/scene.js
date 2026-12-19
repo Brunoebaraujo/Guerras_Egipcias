@@ -1,5 +1,7 @@
+import {cues} from '../game-core/src/match/cues.js';
+import {play,unlock} from '../game-core/src/match/fxPlayer.js';
 import * as THREE from '../vendor/three.module.min.js';
-import {createCardView,createInspection,createMatchPanel,createOpponentProjection} from './cards.js?v=2.2.0';
+import {createCardView,createInspection,createMatchPanel,createOpponentProjection} from './cards.js?v=2.3.0';
 const GOLD=0xc39b55, INK=0x17222a, CYAN=0x53dff2;
 export function createWorld(scene){
   scene.background=new THREE.Color(0x32313a);scene.fog=new THREE.Fog(0x32313a,9,26);
@@ -123,9 +125,33 @@ export function createWorld(scene){
     hologram.traverse(object=>{if(object.isMesh)object.material.opacity=opacity;});
     if(progress>=1)hologram.visible=false;
   }
+  const surface=document.createElement('canvas');
+  surface.width=768;surface.height=576;
+  const fxTexture=new THREE.CanvasTexture(surface);
+  fxTexture.colorSpace=THREE.SRGBColorSpace;fxTexture.generateMipmaps=false;fxTexture.minFilter=THREE.LinearFilter;
+  const layer=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.8),new THREE.MeshBasicMaterial({map:fxTexture,transparent:true,depthWrite:false,toneMapped:false}));
+  layer.rotation.x=-Math.PI/2;layer.position.set(0,.075,-1.05);layer.visible=false;table.add(layer);
+  globalThis.window?.addEventListener('pointerdown',unlock);
+  let previous=null,player,lastPaint=0;
+  function effects(state){
+    if(!state.fx || typeof requestAnimationFrame==="undefined")return;
+    const now={...state.fx,cards:state.fx.cards.map(c=>{
+      const p=slots.find(s=>s.id===c.point)?.position;
+      return {...c,point:p?{x:(p.x+1.2)*320,y:(p.z+1.95)*320,w:70}:null,
+        mummyReturn:c.mummyReturn?{x:384,y:c.owner?25:551,w:70}:null};
+    })};
+    const list=cues(previous,now);previous=now;
+    if(!list.length)return;
+    for(const e of list)if(e.kind==='sekhmet')e.center={x:384,y:288};
+    player?.cancel();layer.visible=true;fxTexture.needsUpdate=true;
+    player=play(surface,list,new URL('../../',import.meta.url).href,{budget:760,
+      refresh:()=>{const time=performance.now();if(time-lastPaint>32){lastPaint=time;fxTexture.needsUpdate=true;}},
+      done:()=>{layer.visible=false;}});
+  }
   let currentState=null;
   function sync(state,powers){
     currentState=state;
+    effects(state);
     cardView.sync(state);inspection.refresh(state);matchPanel.paint(state);
     if(state.ended)projection.hide();
     if(state.turn===1&&state.phase==='plan'&&!state.cards.some(card=>card.zone==='board'))projection.hide();

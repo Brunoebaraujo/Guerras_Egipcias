@@ -59,7 +59,7 @@ export function Tabuleiro({
   const discCy = (side) => (naParteDeBaixo(side) ? BOARD.circle.botCy : BOARD.circle.topCy);
 
   return (
-    <div ref={ref} className="relative select-none" style={{
+    <div data-fx-board="" ref={ref} className="relative select-none" style={{
       width: "100%", height: "100%",
       backgroundImage: `url(${base}tabuleiro.webp)`, backgroundSize: "100% 100%", backgroundRepeat: "no-repeat",
       borderRadius: 12, boxShadow: "0 0 0 1px #44403c, 0 8px 30px rgba(0,0,0,.5)",
@@ -231,7 +231,8 @@ export function MiniCard({ c, ctx, bw, canTarget, movable, isMoving, reveal, bad
     : `1.5px solid ${ladoCor}`;
 
   return (
-    <div onClick={onClick} className={dying ? "duat-vanish" : reveal ? "duat-pop" : ""} style={common} title={def.texto || def.nome}>
+    <div data-fx-card={c.uid} onClick={onClick} className={dying ? "duat-vanish" : reveal ? "duat-pop" : ""} style={common} title={def.texto || def.nome}>
+      {c.key==="maat" && !dying && <span style={{position:"absolute",top:"38%",right:1,zIndex:5,fontSize:14,color:"white",pointerEvents:"none"}}>🪶</span>}
       {charging && <div className="duat-charge" style={{ position: "absolute", inset: 0, borderRadius: "inherit", pointerEvents: "none", zIndex: 5 }} />}
       {blessings.map((b, i) => {
         // A fonte pisca 0,18s antes dos alvos: origem primeiro, destino depois.
@@ -414,7 +415,7 @@ function HandThumb({ h, side, tone, g, sel, setSel, disabled, onZoom }) {
   const ring = isSel ? `2px solid ${accent}` : faixa ? "1.5px solid #f59e0b" : envenenada ? "1.5px solid #a3e635" : "1px solid #44403c";
 
   return (
-    <div className={`relative ${drawn ? "duat-draw" : ""}`} style={{
+    <div data-fx-hid={h.hid} className={`relative ${drawn ? "duat-draw" : ""}`} style={{
       width: "100%", aspectRatio: "92 / 128", borderRadius: 8, overflow: "hidden",
       border: ring, background: art ? "#000" : "#1c1917",
       opacity: disabled ? 0.5 : afford ? 1 : 0.55,
@@ -492,7 +493,7 @@ export function Hand({ side, tone, g, sel, setSel, disabled, onZoom, hidden = fa
      da própria miniatura, não numa seção separada. A grade rola sozinha quando
      há mais cartas do que cabe na metade da coluna. */
   return (
-    <div className={`rounded-lg border ${accent} p-2 flex flex-col`} style={{ backgroundColor: "#1c1a17", height: "100%", minHeight: 0 }}>
+    <div data-fx-hand={side} className={`rounded-lg border ${accent} p-2 flex flex-col`} style={{ backgroundColor: "#1c1a17", height: "100%", minHeight: 0 }}>
       <div className="flex items-center justify-between mb-1.5 px-1" style={{ flex: "0 0 auto" }}>
         <h3 className="text-xs font-semibold tracking-wide">{SIDE_NAME[side]} {isPrio && <span className="text-[10px] text-stone-400">· revela 1º</span>}</h3>
       </div>

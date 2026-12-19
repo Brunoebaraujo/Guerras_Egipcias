@@ -195,3 +195,20 @@ test("iPhone instalado mantém Menu e rodapé na área desenhável, mesmo com a 
   await page.getByRole("button",{name:/Sair para o menu principal/}).click();
   await expect(page.getByTitle("Decks")).toBeVisible();
 });
+
+test("galeria de animações, preferências e retorno ao menu",async({page})=>{
+  await openMainMenu(page);
+  await page.getByRole("button",{name:/Animações/}).click();
+  const dialog=page.getByRole("dialog",{name:"Animações"});
+  await dialog.getByLabel("Ritmo").selectOption("cinema");
+  for(const name of ["Heka","Hathor","Sobek","Múmia","Bennu","Set","Maat","Sekhmet","Isfet"]){
+    await dialog.getByRole("button",{name,exact:true}).click();
+    await expect(dialog.locator("img").first()).toHaveAttribute("alt",name);
+    await expect.poll(()=>dialog.locator("canvas").evaluate(el=>el.getContext("2d").getImageData(0,0,540,260).data.some(n=>n>0))).toBe(true);
+  }
+  await dialog.getByLabel("Reduzir movimento").check();
+  await dialog.getByRole("button",{name:"Fechar"}).click();
+  await page.getByRole("button",{name:/Animações/}).click();
+  await expect(dialog.getByLabel("Reduzir movimento")).toBeChecked();
+  await expect(dialog.getByLabel("Ritmo")).toHaveValue("cinema");
+});

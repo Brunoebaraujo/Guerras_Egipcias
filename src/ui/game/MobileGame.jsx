@@ -1,3 +1,4 @@
+import {Effects} from "./Spectacle.jsx";
 import { LaneReadout, MobileBook } from "./Chronicle.jsx";
 import React, { useEffect, useRef } from "react";
 import { ARCH_COLOR, GLYPH, SIDE_NAME, byKey, custoDe, laneScore } from "../../engine.js";
@@ -32,7 +33,7 @@ function BoardArt({ config, g, ctx, planning, sel, aim, moving, placeCard, moveT
   const base = import.meta.env.BASE_URL;
   const cardHpct = displayConfig.cardW * displayConfig.ar * (7 / 5); // altura do slot em % (mantém 5:7)
   return (
-    <div style={{ position: "relative", display: "inline-block", maxWidth: "100%", maxHeight: "100%", lineHeight: 0 }}>
+    <div data-fx-board="" style={{ position: "relative", display: "inline-block", maxWidth: "100%", maxHeight: "100%", lineHeight: 0 }}>
       <img src={`${base}${displayConfig.art}`} alt="" style={{ display: "block", maxWidth: "100%", maxHeight: "100%", width: "auto", height: "auto", borderRadius: 10 }} />
       <div style={{ position: "absolute", inset: 0 }}>
         {[0, 1, 2].map((lane) =>
@@ -189,7 +190,7 @@ function MHandCard({ h, side, tone, g, sel, setSel, disabled, onZoom }) {
     }
   }, [drawn]);
   return (
-    <div ref={ref} className={drawn ? "duat-draw" : ""} style={{
+    <div data-fx-hid={h.hid} ref={ref} className={drawn ? "duat-draw" : ""} style={{
       position: "relative", flex: "1 0 62px", minWidth: 62, maxWidth: 86, borderRadius: 6, background: "#1c1917",
       border: isSel ? `2px solid ${accent}` : "1px solid #44403c", opacity: disabled ? 0.5 : afford ? 1 : 0.55,
       overflow: "hidden",
@@ -229,7 +230,7 @@ function MHandRow({ side, tone, g, sel, setSel, disabled, onZoom, onResetPlan = 
   if (escondida) {
     const count = online ? oppHand : hand.length;
     return (
-      <div style={{ padding: "3px 8px", background: "#141210", ...edge }}>
+      <div data-fx-hand={side} style={{ padding: "3px 8px", background: "#141210", ...edge }}>
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <span style={{ fontSize: 11, fontWeight: 700, color: accent }}>{SIDE_NAME[side]}</span>
           {isPrio && <span style={{ fontSize: 9, color: "#78716c" }}>revela 1º</span>}
@@ -240,7 +241,7 @@ function MHandRow({ side, tone, g, sel, setSel, disabled, onZoom, onResetPlan = 
   }
   
   return (
-    <div style={{ padding: "2px 6px", background: "#141210", ...edge, display: "flex", flexDirection: "column", gap: 2 }}>
+    <div data-fx-hand={side} style={{ padding: "2px 6px", background: "#141210", ...edge, display: "flex", flexDirection: "column", gap: 2 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 9 }}>
         <span style={{ fontWeight: 700, color: accent }}>{SIDE_NAME[side]}</span>
         {isPrio && <span style={{ color: "#78716c" }}>revela 1º</span>}
@@ -294,6 +295,7 @@ function GameMobile(p) {
         <button className="ge-menu-trigger" onClick={() => menu.current.showModal()}>☰ Menu</button>
         <dialog ref={menu} className="ge-sheet ge-actions" aria-label="Menu da partida">
           <header><strong>Rodada {g.round} / 6</strong><button onClick={() => menu.current.close()}>Continuar</button></header>
+          <Effects/>
           {!online && <button onClick={() => { menu.current.close(); reset(); }}>Reiniciar partida</button>}
           <button onClick={() => { menu.current.close(); online ? reset() : setScreen("menu"); }}>
             {online ? "Sair da partida" : "Sair para o menu principal"}

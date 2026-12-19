@@ -1,3 +1,4 @@
+import {Effects} from "./ui/game/Spectacle.jsx";
 import { useState, useEffect } from "react";
 
 export default function MainMenu({ showMenu, onEnter, onSolo, onMultiplayer, onDecks, onBot }) {
@@ -116,7 +117,7 @@ export default function MainMenu({ showMenu, onEnter, onSolo, onMultiplayer, onD
       boxSizing: "border-box",
     }}>
       <main className="ge-menu">
-        <header><small>DUAT　 /　 2.2</small><h1>Guerras Egípcias</h1><span>Escolha como jogar</span></header>
+        <header><small>DUAT　 /　 2.3</small><h1>Guerras Egípcias</h1><span>Escolha como jogar</span></header>
         {itens.map((item) => (
           <div key={item.key} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, width: "100%" }}>
             <button
@@ -158,6 +159,7 @@ export default function MainMenu({ showMenu, onEnter, onSolo, onMultiplayer, onD
             </div>
           </div>
         ))}
+        <Effects gallery/>
         <a href={base + "vr/"} style={{
           gridColumn: "1 / -1", display: "flex", alignItems: "center", justifyContent: "center",
           gap: 12, minHeight: 54, border: "1px solid #ccaa60", borderRadius: 12,
