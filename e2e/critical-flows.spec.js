@@ -143,6 +143,7 @@ test("iPhone em tela cheia mantém a abertura, os cabeçalhos e as ações dentr
   const back = page.getByRole("button",{name:/Menu/});
   await reachable(back);
   await back.click();
+  await start.click();
   await page.getByTitle("Decks").click();
   await reachable(page.getByTitle("Multiplayer online"));
   await reachable(page.getByRole("button",{name:/Hotseat/}));
