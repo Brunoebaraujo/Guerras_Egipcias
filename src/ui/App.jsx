@@ -225,7 +225,7 @@ export default function App() {
        ✕ ficou pequeno demais para o toque. */
     const podeVoltar = planning && !aim && !moving && !c.revealed && !c.dying && c.enteredRound === g.round;
     setZoom({
-      def, custo: custoDe(c), printed: c.printed, baked: c.baked || 0, current: cur,
+      def, source: c, board: g.board, custo: custoDe(c), printed: c.printed, baked: c.baked || 0, current: cur,
       partes: c.revealed ? decomporPartes(c, ctxOf(g)) : null,
       sub: `Via ${c.lane + 1} · ${SIDE_NAME[c.owner]}` + (c.revealed ? "" : " · por revelar"),
       onReturn: podeVoltar ? () => { pickUp(c.uid); setZoom(null); } : null,
@@ -234,7 +234,7 @@ export default function App() {
   }
   function zoomHand(h) {
     const def = byKey[h.key];
-    setZoom({ def, custo: custoDe(h), printed: h.printed, baked: h.baked || 0, current: null, sub: (h.baked || 0) !== 0 ? `Faixa da Múmia — volta valendo ${h.printed + h.baked}` : "na mão" });
+    setZoom({ def, source: h, custo: custoDe(h), printed: h.printed, baked: h.baked || 0, current: null, sub: (h.baked || 0) !== 0 ? `Faixa da Múmia — volta valendo ${h.printed + h.baked}` : "na mão" });
   }
 
   // ----------------------------- PLANEJAR ----------------------------------

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Carta from "../../Carta.jsx";
 import { ESPACO_ARTE, arteProps } from "../arte.js";
 import {
-  ARCH_COLOR, GLYPH, SIDE_NAME, byKey, custoDe, laneHasMaat, laneProtegida, laneScore, power,
+  ARCH_COLOR, GLYPH, SIDE_NAME, byKey, custoDe, laneHasMaat, laneProtegida, laneScore, power, totalVeneno,
   cartaTemEfeito,
 } from "../../engine.js";
 
@@ -318,6 +318,15 @@ export function ZoomModal({ zoom, onClose, onToggleActivate }) {
   const shown = current != null ? current : printed + (baked || 0);
   const w = Math.min(320, typeof window !== "undefined" ? window.innerWidth * 0.78 : 320);
   const isHu = cartaTemEfeito(def, "activateTransferPower");
+  const card = zoom.source;
+  const statuses = card ? [
+    totalVeneno(card) && "Veneno −" + totalVeneno(card),
+    card.ulceras && "Úlceras −1 por rodada",
+    card.pragasVistas?.length && "Sinais " + card.pragasVistas.length,
+    card.revealed && laneHasMaat(zoom.board, card.lane) && "Maat · poder impresso",
+    card.revealed && laneProtegida(zoom.board, card.owner, card.lane) && "Proteção contra alvos inimigos",
+    zoom.custo !== def.custo && "Custo " + def.custo + " → " + zoom.custo,
+  ].filter(Boolean) : [];
   const dialog = useRef(null);
   useEffect(() => {
     const el = dialog.current;
@@ -331,6 +340,7 @@ export function ZoomModal({ zoom, onClose, onToggleActivate }) {
           efeito={def.texto} lore={def.lore} arch={def.arch} arte={def.arte} arteFoco={def.arteFoco} ordem={def.ordem} width={w} />
         <div className="text-center mt-2 text-sm text-stone-300" style={{ maxWidth: w }}>
           <div>{sub}</div>
+          {statuses.length > 0 && <div className="ge-states">{statuses.map(label=><span key={label}>{label}</span>)}</div>}
           <p className="ge-print">{def.texto || "Sem habilidade."}</p>
           {onReturn && (
             <button onClick={onReturn}
@@ -411,7 +421,7 @@ function HandThumb({ h, side, tone, g, sel, setSel, disabled, onZoom }) {
       cursor: disabled ? "default" : "pointer",
       boxShadow: isSel ? `0 0 10px ${accent}` : "0 2px 6px rgba(0,0,0,.5)",
     }}>
-      <button disabled={disabled} onClick={() => setSel(isSel ? null : { side, hid: h.hid })}
+      <button aria-label={"Selecionar " + def.nome} aria-pressed={!!isSel} disabled={disabled} onClick={() => setSel(isSel ? null : { side, hid: h.hid })}
         title={def.texto || "Carta base (sem efeito)"}
         style={{ position: "absolute", inset: 0, width: "100%", height: "100%", padding: 0, border: "none", background: "transparent", cursor: "inherit" }}>
         {art && <img {...art} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: def.arteFoco || "center", opacity: 0.92 }} />}
@@ -489,7 +499,7 @@ export function Hand({ side, tone, g, sel, setSel, disabled, onZoom, hidden = fa
       <div className="text-[10px] text-stone-500 px-1 mb-1" style={{ flex: "0 0 auto" }}>
         E{g.energy[side]} · deck {g.deck[side].length} · vistas {g.seen[side]} · mortes {g.deaths[side]}
       </div>
-      <div className="grid gap-1.5 px-1 overflow-y-auto" style={{ gridTemplateColumns: "repeat(3, 1fr)", flex: "1 1 auto", minHeight: 0, alignContent: "start" }}>
+      <div className="grid gap-1.5 px-1 overflow-y-auto" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(55px, 1fr))", flex: "1 1 auto", minHeight: 0, alignContent: "start" }}>
         {hand.length === 0 && <span className="text-xs text-stone-600 py-2 col-span-3">Mão vazia.</span>}
         {hidden
           ? hand.map((h) => <HiddenHandThumb key={h.hid} tone={tone} />)

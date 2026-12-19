@@ -89,14 +89,14 @@ function OnlineGame({ send, data, note, onLeave }) {
     const def = byKey[c.key]; if (!def) return;
     const cur = c.revealed ? power(c, ctx) : null;
     setZoom({
-      def, custo: custoDe(c), printed: c.printed, baked: c.baked || 0, current: cur,
+      def, source: c, board: g.board, custo: custoDe(c), printed: c.printed, baked: c.baked || 0, current: cur,
       partes: c.revealed ? decomporPartes(c, ctx) : null,
       sub: `Via ${c.lane + 1} · ${SIDE_NAME[c.owner]}` + (c.revealed ? "" : " · por revelar"),
     });
   }
   function zoomHand(h) {
     const def = byKey[h.key]; if (!def) return;
-    setZoom({ def, custo: custoDe(h), printed: h.printed, baked: h.baked || 0, current: null, sub: (h.baked || 0) !== 0 ? `Faixa da Múmia — volta valendo ${h.printed + h.baked}` : "na mão" });
+    setZoom({ def, source: h, custo: custoDe(h), printed: h.printed, baked: h.baked || 0, current: null, sub: (h.baked || 0) !== 0 ? `Faixa da Múmia — volta valendo ${h.printed + h.baked}` : "na mão" });
   }
 
   // Handler para fechar zoom

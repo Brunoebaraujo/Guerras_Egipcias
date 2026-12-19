@@ -190,7 +190,7 @@ function MHandCard({ h, side, tone, g, sel, setSel, disabled, onZoom }) {
       border: isSel ? `2px solid ${accent}` : "1px solid #44403c", opacity: disabled ? 0.5 : afford ? 1 : 0.55,
       overflow: "hidden",
     }}>
-      <button disabled={disabled} onClick={() => setSel(isSel ? null : { side, hid: h.hid })}
+      <button aria-label={"Selecionar " + def.nome} aria-pressed={!!isSel} disabled={disabled} onClick={() => setSel(isSel ? null : { side, hid: h.hid })}
         style={{ display: "block", textAlign: "left", width: "100%", padding: 0, background: "none", border: "none", cursor: disabled ? "default" : "pointer" }}>
         <div style={{ position: "relative", width: "100%", height: "clamp(46px,7dvh,65px)", background: "#000" }}>
           {art
@@ -280,7 +280,7 @@ function GameMobile(p) {
   
   return (
     <div style={{ minHeight: "100dvh", background: "#0c0a09", display: "flex", justifyContent: "center" }}>
-    <div style={{ width: "100%", maxWidth: 720, minHeight: "100dvh", display: "flex", flexDirection: "column", background: "#0c0a09", color: "#e7e5e4", fontFamily: "ui-sans-serif, system-ui, sans-serif", borderLeft: "1px solid #1c1917", borderRight: "1px solid #1c1917", overflow: "hidden" }}>
+    <div className="ge-mobile" style={{ width: "100%", maxWidth: 720, minHeight: "100dvh", display: "flex", flexDirection: "column", background: "#0c0a09", color: "#e7e5e4", fontFamily: "ui-sans-serif, system-ui, sans-serif", borderLeft: "1px solid #1c1917", borderRight: "1px solid #1c1917", overflow: "hidden" }}>
       <style>{DUAT_KEYFRAMES}</style>
       <style>{"body{background:#0c0a09;margin:0}"}</style>
 
@@ -302,7 +302,6 @@ function GameMobile(p) {
         <span style={{ marginLeft: "auto" }}>⚡<b style={{ color: "#fcd34d" }}>{g.energy[0]}</b>/<b style={{ color: "#7dd3fc" }}>{g.energy[1]}</b></span>
       </div>
 
-      {sel && planning && <LaneReadout g={g} sel={sel} />}
       {/* Em mobile, mostrar só mensagens críticas (conexão, trevas, mira).
           Mensagens contextuais (toque numa via, escaravelho) são removidas para ganhar espaço. */}
       {msg && <MBanner tone="rose">{msg}</MBanner>}
@@ -325,7 +324,7 @@ function GameMobile(p) {
             online={online} isOpp={true} oppHand={oppHand} hideSide={hideSide} />
 
           {/* Tabuleiro: flex máximo para ganhar espaço */}
-          <div style={{ flex: "1 1 auto", display: "flex", alignItems: "center", justifyContent: "center", padding: "4px 4px", minHeight: 0 }}>
+          <div className="ge-field" style={{ flex: "1 1 auto", display: "flex", alignItems: "center", justifyContent: "center", padding: "4px 4px", minHeight: 0 }}>
             <BoardArt config={BOARD_MOBILE} {...laneProps} viewSeat={seat} />
           </div>
 
@@ -340,7 +339,7 @@ function GameMobile(p) {
             onResetPlan={planning ? resetPlan : null}
             online={online} isOpp={false} oppHand={oppHand} hideSide={hideSide} />
 
-          <div style={{ flex: "1 1 auto", display: "flex", alignItems: "center", justifyContent: "center", padding: 6, minHeight: 0 }}>
+          <div className="ge-field" style={{ flex: "1 1 auto", display: "flex", alignItems: "center", justifyContent: "center", padding: 6, minHeight: 0 }}>
             <BoardArt config={BOARD_MOBILE} {...laneProps} />
           </div>
 
@@ -350,6 +349,7 @@ function GameMobile(p) {
         </>
       )}
 
+      {sel && planning && !aim && !moving && <LaneReadout g={g} sel={sel} placeCard={placeCard} />}
       <div className="ge-dock" style={{ display: "flex", gap: 5, padding: "6px 6px calc(6px + env(safe-area-inset-bottom))", borderTop: "1px solid #292524", position: "sticky", bottom: 0, background: "#0c0a09", zIndex: 20 }}>
         {planning && (online
           ? <button onClick={startReveal} disabled={myReady} style={{ ...mBtnBig, background: myReady ? "#292524" : "#059669", color: myReady ? "#a8a29e" : "#0c0a09", fontSize: 11 }}>{myReady ? "Aguardando…" : "Pronto ✓"}</button>

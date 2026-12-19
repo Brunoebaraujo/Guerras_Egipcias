@@ -9,6 +9,14 @@ jogador, com servidor autoritativo.
 
 ---
 
+## Versão 2.2.0
+
+- O menu se adapta à largura de tela. A mesa indica liderança por via, prioridade, energia após o posicionamento e efeitos de Selo e Maat visíveis. A prévia não resolve a rodada.
+- No celular, selecione uma carta e escolha uma das três vias na barra inferior ou no tabuleiro. A lupa mostra a carta e os modificadores. A mão rola horizontalmente.
+- Histórico mostra revelações, movimentos, invocações, destruições e placar de fim de rodada. Filtre uma rodada e expanda a linha da carta para consultar sua habilidade. Duat lista ocorrências de destruição, mesmo quando a carta retorna. Consumir uma carta não conta como destruição.
+- O histórico dura uma partida. O registro detalhado para exportação fica disponível em partidas locais compartilhadas e após o duelo com o bot. No WebXR, o painel mostra o total de destruições e a última perda.
+- No editor, pesquise pelo nome, tipo ou efeito. Os números na curva indicam quantas cartas de cada custo estão no deck selecionado. Toque no custo para filtrar e use No deck para revisar a seleção. A média considera as cartas escolhidas antes das outorgas.
+
 ## Versão 2.1.1
 
 - Amon passa de 5 para 4 de Poder e mantém a aura de +1 para as demais cartas aliadas.

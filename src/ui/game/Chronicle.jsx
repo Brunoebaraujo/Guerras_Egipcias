@@ -1,12 +1,12 @@
 import React, { useRef, useState } from "react";
-import { byKey, ctxOf, custoDe, efeitoDe, laneScore, viaCheia } from "../../engine.js";
+import { byKey, ctxOf, custoDe, efeitoDe, laneScore, viaCheia, laneHasMaat, onEnterBlocked } from "../../engine.js";
 import { arteProps } from "../arte.js";
 import "../duat.css";
 
-const labels = { reveal: "Revelação", death: "Destruição", move: "Movimento" };
+const labels = { reveal: "Revelação", death: "Destruição", move: "Movimento", summon: "Invocação", return: "Retorno", transfer: "Troca de lado" };
 const sides = ["A", "B"];
 
-export function LaneReadout({ g, sel }) {
+export function LaneReadout({ g, sel, placeCard }) {
   const hand = sel && g.phase === "plan" && g.hand[sel.side]?.find(h => h.hid === sel.hid);
   const def = hand && byKey[hand.key];
   const cost = hand && custoDe(hand);
@@ -20,11 +20,15 @@ export function LaneReadout({ g, sel }) {
     <div className="ge-lanes">{[0,1,2].map(lane => {
       const a = laneScore(ctx,lane,0), b = laneScore(ctx,lane,1);
       const full = hand && viaCheia(g.board,sel.side,lane);
-      return <div key={lane} data-lead={a===b ? "" : a>b ? "A" : "B"}>
+      const blocked = hand && (def.trigger === "entrar" || def.praga) && onEnterBlocked({lane, owner:sel.side},g.board);
+      const warning = blocked ? "Selo ativo" : laneHasMaat(g.board,lane) ? "Maat" : "";
+      const Control = hand && placeCard ? "button" : "div";
+      const props = Control === "button" ? { disabled: !!(full || reason), onClick: () => placeCard(sel.side,lane), "aria-label": "Jogar na via " + (lane+1) + (warning ? " · " + warning : "") } : {};
+      return <Control {...props} key={lane} data-lead={a===b ? "" : a>b ? "A" : "B"}>
         <small>VIA {lane+1}</small>
         <strong><span className="ge-A">{a}</span> · <span className="ge-B">{b}</span></strong>
-        <span>{full ? "Cheia" : reason ? "Indisponível" : hand ? "Livre" : a===b ? "Empate" : (a>b ? "A +" : "B +")+Math.abs(a-b)}</span>
-      </div>;
+        <span title={blocked ? "O Selo revelado bloqueia a entrada enquanto estiver ativo." : warning ? "Maat mantém o Poder impresso nesta via." : ""}>{full ? "Cheia" : reason ? "Indisponível" : hand ? warning || (placeCard ? "Jogar" : "Livre") : a===b ? "Empate" : (a>b ? "A +" : "B +")+Math.abs(a-b)}</span>
+      </Control>;
     })}</div>
   </section>;
 }
@@ -36,10 +40,11 @@ function Entry({ event }) {
   const art = arteProps(def.arte, { sizes:"42px" });
   return <details className="ge-event">
     <summary>
-      {art ? <img {...art} alt="" loading="lazy" /> : <span>☥</span>}
+      {art ? <img {...art} alt="" /> : <span>☥</span>}
       <span><b>{def.nome}</b><small><em className={"ge-"+sides[event.owner]}>Lado {sides[event.owner]}</em> · Via {event.lane+1} · {labels[event.kind]}</small></span>
       {event.kind==="death" && <strong title="Poder ao ser destruída">{event.power} P</strong>}
     </summary>
+    {event.from != null && <p>Origem · Via {event.from+1}</p>}
     <p>{def.tipo} · Custo base {def.custo} · Poder impresso {def.poder}</p>
     <p>{def.texto || "Sem habilidade."}</p>
   </details>;

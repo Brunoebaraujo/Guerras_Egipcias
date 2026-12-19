@@ -99,3 +99,21 @@ test("busca sem acento, curva de energia e limpeza de filtros",async({page})=>{
   await page.getByRole("button",{name:"Limpar filtros"}).first().click();
   await expect(box).toHaveValue("");
 });
+
+test("inspeção da mão e seleção de via ao alcance do polegar",async({page})=>{
+  await page.setViewportSize({width:360,height:740});
+  await openMainMenu(page);
+  await page.getByTitle("Solo (Hotseat)").click();
+  await page.getByTitle("Ampliar",{exact:true}).first().click();
+  const zoom=page.getByRole("dialog");
+  await expect(zoom).toBeVisible();
+  await zoom.getByRole("button",{name:"Fechar",exact:true}).click();
+  await page.getByRole("button",{name:/^Selecionar /}).first().click();
+  const lanes=page.getByRole("button",{name:/Jogar na via/});
+  await expect(lanes).toHaveCount(3);
+  await expect(lanes.first()).toBeInViewport({ratio:0.9});
+  await expect(page.locator(".ge-field img").first()).toBeInViewport({ratio:0.9});
+  const bounds=await lanes.first().boundingBox();
+  expect(bounds.y).toBeGreaterThan(370);
+  expect(bounds.height).toBeGreaterThanOrEqual(44);
+});

@@ -14,7 +14,7 @@
 .ge-preview{padding:0 2px 6px;color:#ffdf97}
 .ge-preview span{white-space:nowrap}
 .ge-lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center;font-variant-numeric:tabular-nums}
-.ge-lanes>div{display:flex;flex-direction:column;gap:2px;background:#060d16a6;border-radius:7px;padding:5px 0;border-bottom:2px solid #506274;color:#c1d0da}
+.ge-lanes>:is(div,button){display:flex;flex-direction:column;gap:2px;background:#060d16a6;border-radius:7px;padding:5px 0;border-bottom:2px solid #506274;color:#c1d0da}
 .ge-lanes [data-lead=A]{border-color:#edb252}
 .ge-lanes [data-lead=B]{border-color:#6ac8ef}
 .ge-lanes strong{font-size:16px;line-height:1.12}
@@ -61,12 +61,24 @@
  .ge-menu h1{font-size:clamp(28px,8vw,38px)}
  .ge-builder{margin:4px 6px;padding:6px}
  .ge-read{padding:4px;border-radius:0}
- .ge-lanes>div{flex-direction:row;align-items:center;justify-content:space-around;flex-wrap:wrap;padding:3px}
+ .ge-lanes>:is(div,button){flex-direction:row;align-items:center;justify-content:space-around;flex-wrap:wrap;padding:3px}
  .ge-lanes small{font-size:9px;letter-spacing:0}
  .ge-lanes strong{font-size:13px}
- .ge-lanes>div>span{font-size:10px}
+ .ge-lanes>:is(div,button)>span{font-size:10px}
  .ge-dock>button{padding-inline:9px!important}
 }
 @media(max-width:365px){.ge-dock>button{padding-inline:6px!important;font-size:12px!important}}
 @media(prefers-reduced-motion:reduce){.ge-menu button{transition:none!important;transform:none!important}}
 
+.ge-states{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:5px}
+.ge-states span{background:#302e25;border:1px solid #8e7644;color:#fae1a1;border-radius:6px;font-size:12px;padding:4px 7px}
+
+.ge-lanes>button{min-height:44px;box-shadow:inset 0 0 0 1px #b5985b;cursor:pointer}
+.ge-lanes>button:disabled{box-shadow:none;opacity:.65;cursor:default}
+.ge-mobile{height:100dvh;overflow-y:auto!important}
+.ge-mobile>div:not(.ge-field),.ge-mobile>.ge-read{flex-shrink:0}
+.ge-field{container-type:size;min-height:290px!important}
+.ge-field>div{width:min(100%,73.25cqh)}
+.ge-field>div>img{width:100%!important}
+.ge-mobile .ge-read{position:sticky;bottom:calc(57px + env(safe-area-inset-bottom));z-index:19}
+@media(max-height:580px){.ge-field{min-height:340px!important}}

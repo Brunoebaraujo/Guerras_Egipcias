@@ -422,8 +422,9 @@ const ACTIONS = {
     if (viaCheia(g.board, side, lane)) return err(g, `Via ${lane + 1} cheia (4/4).`);
     const s = clone(g);
     const c = s.board.find((x) => x.uid === uid);
+    const from = c.lane;
     c.lane = lane; c.moved = true;
-    if (c.revealed) s.history?.push({ kind: "move", round: s.round, owner: side, lane, key: c.key });
+    if (c.revealed) s.history?.push({ kind: "move", from, round: s.round, owner: side, lane, key: c.key });
     pushLog(s, `${SIDE_NAME[side]} moveu ${byKey[c.key].nome} para a Via ${lane + 1}.`);
     return ok(s);
   },
