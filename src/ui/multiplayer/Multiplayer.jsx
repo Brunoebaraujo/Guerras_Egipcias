@@ -140,8 +140,8 @@ function OnlineGame({ send, data, note, onLeave }) {
   const bottomSide = mySide;  // jogador na base
 
   return (
-    <div className="w-full bg-stone-900 text-stone-100 font-sans" style={{ height: "100dvh", overflow: "hidden" }}>
-      <div className="flex gap-3 p-3 sm:p-4" style={{ height: "100dvh", boxSizing: "border-box" }}>
+    <div className="w-full bg-stone-900 text-stone-100 font-sans" style={{ height: "var(--game-height)", overflow: "hidden" }}>
+      <div className="flex gap-3 p-3 sm:p-4" style={{ height: "var(--game-height)", boxSizing: "border-box" }}>
 
         {/* ============ COLUNA ESQUERDA: painel de controle ============ */}
         <aside className="ge-rail">
@@ -359,11 +359,9 @@ function Lobby({ onBack, deck }) {
   const statusColor = { desconectado: "#78716c", conectando: "#fbbf24", reconectando: "#fbbf24", conectado: "#34d399", erro: "#fb7185" }[status];
 
   return (
-    /* O index.html usa viewport-fit=cover, então no iPhone a página começa
-       DEBAIXO da barra de status (relógio, bateria). Sem o env(safe-area) o
-       título e o botão Voltar ficavam escondidos atrás dela. */
-    <div style={{ minHeight: "100dvh", background: "#0c0a09", color: "#e7e5e4", fontFamily: "ui-sans-serif, system-ui, sans-serif",
-      padding: "14px", paddingTop: "calc(14px + env(safe-area-inset-top))", paddingBottom: "calc(14px + env(safe-area-inset-bottom))" }}>
+
+    <div style={{ minHeight: "var(--game-height)", background: "#0c0a09", color: "#e7e5e4", fontFamily: "ui-sans-serif, system-ui, sans-serif",
+      padding: "14px" }}>
       <div style={{ ...box, display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
         <span style={{ fontWeight: 800, letterSpacing: 0.5, color: "#fde68a", fontSize: 18, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>𓂀 Guerras Egípcias</span>
         <span style={{ fontSize: 11, color: "#818cf8", flex: "0 0 auto" }}>Multiplayer · beta</span>

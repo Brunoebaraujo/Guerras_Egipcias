@@ -117,3 +117,37 @@ test("inspeção da mão e seleção de via ao alcance do polegar",async({page})
   expect(bounds.y).toBeGreaterThan(370);
   expect(bounds.height).toBeGreaterThanOrEqual(44);
 });
+
+test("iPhone em tela cheia mantém a abertura, os cabeçalhos e as ações dentro da área segura", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto(appPath);
+  // Chromium não emula o recorte físico. Injete as margens em pixels CSS.
+  await page.addStyleTag({ content: ":root{--safe-top:59px;--safe-bottom:34px}" });
+  async function reachable(locator) {
+    await expect(locator).toBeVisible();
+    const rect = await locator.boundingBox();
+    expect(rect.y).toBeGreaterThanOrEqual(59);
+    expect(rect.y + rect.height).toBeLessThanOrEqual(page.viewportSize().height - 33);
+    await locator.click({trial:true});
+  }
+  const start = page.getByRole("button",{name:"Iniciar",exact:true});
+  for (const height of [852, 705, 852]) {
+    await page.setViewportSize({width:393,height});
+    await reachable(start);
+    await expect(page.locator("#root")).toHaveCSS("height", (height - 93) + "px");
+    await expect(page.locator("html")).toHaveCSS("background-color","rgb(12, 10, 9)");
+    expect(await page.evaluate(()=>document.scrollingElement.scrollHeight)).toBe(height);
+  }
+  await start.click();
+  await page.getByTitle("Jogar contra Bot").click();
+  const back = page.getByRole("button",{name:/Menu/});
+  await reachable(back);
+  await back.click();
+  await page.getByTitle("Decks").click();
+  await reachable(page.getByTitle("Multiplayer online"));
+  await reachable(page.getByRole("button",{name:/Hotseat/}));
+  await page.getByRole("button",{name:/Hotseat/}).click();
+  await reachable(page.getByRole("button",{name:"Revelar",exact:true}));
+  await expect(page.getByText("R 1",{exact:true})).toBeVisible();
+  expect((await page.getByText("R 1",{exact:true}).boundingBox()).y).toBeGreaterThanOrEqual(59);
+});

@@ -60,6 +60,10 @@ export default function App() {
 
   const [g, setG] = useState(() => freshState());
   const [screen, setScreen] = useState("menu");                 // "menu" | "deck" | "game" | "galeria" | "mpdeck" | "lobby"
+  React.useLayoutEffect(() => {
+    const root = document.getElementById("root");
+    if (root) root.scrollTop = 0;
+  }, [screen]);
   const [build, setBuild] = useState([[...DECK_LIST], [...DECK_LIST]]);
   const [chosen, setChosen] = useState([DECK_LIST, DECK_LIST]);
   // Biblioteca de decks (persistente em localStorage). Carrega uma vez na
@@ -729,12 +733,12 @@ export default function App() {
   }
 
   return (
-    <div className="w-full bg-stone-900 text-stone-100 font-sans" style={{ height: "100dvh", overflow: "hidden" }}>
+    <div className="w-full bg-stone-900 text-stone-100 font-sans" style={{ height: "var(--game-height)", overflow: "hidden" }}>
       <style>{DUAT_KEYFRAMES}</style>
       {/* Layout de duas colunas: painel de controle à esquerda, tabuleiro à
           direita ocupando a altura toda. Sem scroll da página inteira — cada
           coluna gerencia o próprio transbordo. */}
-      <div className="flex gap-3 p-3 sm:p-4" style={{ height: "100dvh", boxSizing: "border-box" }}>
+      <div className="flex gap-3 p-3 sm:p-4" style={{ height: "var(--game-height)", boxSizing: "border-box" }}>
 
         {/* ============ COLUNA ESQUERDA: painel de controle ============ */}
         <aside className="ge-rail">

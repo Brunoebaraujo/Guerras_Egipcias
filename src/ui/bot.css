@@ -1,4 +1,4 @@
-.ge-bots{height:100dvh;overflow:auto;background:radial-gradient(ellipse at top,#123543,#070e16 72%);padding:clamp(12px,4vw,48px) 12px;color:#f5eed9;font:15px/1.5 system-ui}
+.ge-bots{height:var(--game-height);overflow:auto;background:radial-gradient(ellipse at top,#123543,#070e16 72%);padding:clamp(12px,4vw,48px) 12px;color:#f5eed9;font:15px/1.5 system-ui}
 .ge-bots article{max-width:620px;margin:auto;padding:clamp(15px,4vw,32px);border:1px solid #957943;border-radius:18px;background:#0b1722ed;box-shadow:0 16px 44px #0007}
 .ge-bots header,.ge-tabs{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ge-bots small{color:#d4b77c;letter-spacing:1px;font-size:11px}

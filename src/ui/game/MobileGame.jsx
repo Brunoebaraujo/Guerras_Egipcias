@@ -181,7 +181,11 @@ function MHandCard({ h, side, tone, g, sel, setSel, disabled, onZoom }) {
   // Rola a carta recém-comprada para dentro da vista, para o halo dourado ser visto.
   useEffect(() => {
     if (drawn && ref.current) {
-      try { ref.current.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch {}
+      const card = ref.current, hand = card.parentElement;
+      if (hand && hand.scrollWidth > hand.clientWidth) {
+        const rect = card.getBoundingClientRect(), row = hand.getBoundingClientRect();
+        hand.scrollBy?.({ left: rect.left - row.left + (rect.width - row.width) / 2, behavior: "smooth" });
+      }
     }
   }, [drawn]);
   return (
@@ -279,8 +283,8 @@ function GameMobile(p) {
   const oppSide = 1 - seat;
   
   return (
-    <div style={{ minHeight: "100dvh", background: "#0c0a09", display: "flex", justifyContent: "center" }}>
-    <div className="ge-mobile" style={{ width: "100%", maxWidth: 720, minHeight: "100dvh", display: "flex", flexDirection: "column", background: "#0c0a09", color: "#e7e5e4", fontFamily: "ui-sans-serif, system-ui, sans-serif", borderLeft: "1px solid #1c1917", borderRight: "1px solid #1c1917", overflow: "hidden" }}>
+    <div style={{ minHeight: "var(--game-height)", background: "#0c0a09", display: "flex", justifyContent: "center" }}>
+    <div className="ge-mobile" style={{ width: "100%", maxWidth: 720, minHeight: "var(--game-height)", display: "flex", flexDirection: "column", background: "#0c0a09", color: "#e7e5e4", fontFamily: "ui-sans-serif, system-ui, sans-serif", borderLeft: "1px solid #1c1917", borderRight: "1px solid #1c1917", overflow: "hidden" }}>
       <style>{DUAT_KEYFRAMES}</style>
       <style>{"body{background:#0c0a09;margin:0}"}</style>
 
@@ -350,7 +354,7 @@ function GameMobile(p) {
       )}
 
       {sel && planning && !aim && !moving && <LaneReadout g={g} sel={sel} placeCard={placeCard} />}
-      <div className="ge-dock" style={{ display: "flex", gap: 5, padding: "6px 6px calc(6px + env(safe-area-inset-bottom))", borderTop: "1px solid #292524", position: "sticky", bottom: 0, background: "#0c0a09", zIndex: 20 }}>
+      <div className="ge-dock" style={{ display: "flex", gap: 5, padding: "6px", borderTop: "1px solid #292524", position: "sticky", bottom: 0, background: "#0c0a09", zIndex: 20 }}>
         {planning && (online
           ? <button onClick={startReveal} disabled={myReady} style={{ ...mBtnBig, background: myReady ? "#292524" : "#059669", color: myReady ? "#a8a29e" : "#0c0a09", fontSize: 11 }}>{myReady ? "Aguardando…" : "Pronto ✓"}</button>
           : <button onClick={startReveal} style={{ ...mBtnBig, background: "#059669", color: "#0c0a09", fontSize: 11 }}>Revelar</button>)}
