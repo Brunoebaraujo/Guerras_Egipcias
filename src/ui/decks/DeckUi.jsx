@@ -235,7 +235,7 @@ export function DeckLibraryModal({ api, side, sideLabel, accent = "#818cf8", car
   return (
     <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(0,0,0,.78)", display: "flex", alignItems: "center", justifyContent: "center", padding: 14 }}>
       <div onClick={(e) => e.stopPropagation()} style={{
-        width: "100%", maxWidth: 460, maxHeight: "88vh", display: "flex", flexDirection: "column",
+        width: "100%", maxWidth: 460, maxHeight: "min(88vh, calc(var(--game-height) - 24px))", display: "flex", flexDirection: "column",
         background: "#0c0a09", border: `1px solid ${accent}`, borderRadius: 14, overflow: "hidden",
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 14px", borderBottom: "1px solid #292524" }}>
@@ -376,7 +376,7 @@ function PresetEditorModal({ presets, api, onClose }) {
   return (
     <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(0,0,0,.78)", display: "flex", alignItems: "center", justifyContent: "center", padding: 14 }}>
       <div onClick={(e) => e.stopPropagation()} style={{
-        width: "100%", maxWidth: 560, maxHeight: "88vh", display: "flex", flexDirection: "column",
+        width: "100%", maxWidth: 560, maxHeight: "min(88vh, calc(var(--game-height) - 24px))", display: "flex", flexDirection: "column",
         background: "#0c0a09", border: `1px solid ${accent}`, borderRadius: 14, overflow: "hidden",
       }}>
         <div style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 8, padding: "12px 14px", borderBottom: "1px solid #292524" }}>
@@ -452,7 +452,7 @@ function DeckMobile({
   const cardW = Math.min(300, vw - 64, Math.floor((vh - 190) / 1.5));
 
   return (
-    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "#0c0a09", color: "#e7e5e4", fontFamily: "ui-sans-serif, system-ui, sans-serif" }}>
+    <div style={{ minHeight: "var(--game-height)", display: "flex", flexDirection: "column", background: "#0c0a09", color: "#e7e5e4", fontFamily: "ui-sans-serif, system-ui, sans-serif" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", borderBottom: "1px solid #292524", position: "sticky", top: 0, background: "#0c0a09", zIndex: 20 }}>
         <span style={{ fontWeight: 800, letterSpacing: 0.5, color: "#fde68a", fontSize: 14, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>𓂀 Guerras Egípcias</span>
         <span style={{ fontSize: 11, color: "#78716c", flex: "0 0 auto" }}>Decks</span>
@@ -638,7 +638,7 @@ function MpDeck({ build, setDeck, flash, setScreen, msg, libApi = LIB_API_STUB, 
   const cardW = Math.min(300, vw - 64, Math.floor((vh - 190) / 1.5));
 
   return (
-    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "#0c0a09", color: "#e7e5e4", fontFamily: "ui-sans-serif, system-ui, sans-serif" }}>
+    <div style={{ minHeight: "var(--game-height)", display: "flex", flexDirection: "column", background: "#0c0a09", color: "#e7e5e4", fontFamily: "ui-sans-serif, system-ui, sans-serif" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", borderBottom: "1px solid #292524", position: "sticky", top: 0, background: "#0c0a09", zIndex: 20 }}>
         <span style={{ fontWeight: 800, letterSpacing: 0.5, color: "#c7d2fe", fontSize: 14 }}>⚔ Multiplayer</span>
         <span style={{ fontSize: 11, color: "#78716c" }}>monte seu deck</span>

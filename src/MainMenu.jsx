@@ -33,7 +33,7 @@ export default function MainMenu({ onSolo, onMultiplayer, onDecks, onBot }) {
     // Primeira tela: só fundo + botão "Iniciar"
     return (
       <div style={{
-        height: "100dvh",
+        height: "var(--game-height)",
         width: "100%",
         backgroundColor: "#000",
         backgroundImage: `url(${bg})`,
@@ -105,7 +105,7 @@ export default function MainMenu({ onSolo, onMultiplayer, onDecks, onBot }) {
 
   return (
     <div style={{
-      minHeight: "100dvh",
+      minHeight: "var(--game-height)",
       width: "100%",
       background: "radial-gradient(ellipse at top, #14374a, #08111c 55%, #05080e)",
       display: "flex",

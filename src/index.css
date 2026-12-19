@@ -1,5 +1,29 @@
 @tailwind base; @tailwind components; @tailwind utilities;
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; padding: 0; }
-#root { height: 100%; margin: 0; padding: 0; }
 
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --viewport-height: 100vh;
+  --game-height: calc(var(--viewport-height) - var(--safe-top) - var(--safe-bottom));
+}
+@supports (height: 100dvh) {
+  :root { --viewport-height: 100dvh; }
+}
+html, body {
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+/* Keep sticky bars inside the usable screen, including standalone iOS. */
+#root {
+  position: fixed;
+  inset: var(--safe-top) var(--safe-right) auto var(--safe-left);
+  height: var(--game-height);
+  overflow: auto;
+  overscroll-behavior: none;
+}
+#root > .min-h-screen { min-height: var(--game-height); }
