@@ -8,7 +8,7 @@ import "./bot.css";
 const names=Object.keys(DEFAULT_PRESETS);
 export const spawnBot=()=>new Worker(new URL("../match/bots/worker.js",import.meta.url),{type:"module"});
 function Choice({label,value,options,change}){
-  return <label>{label}<select value={value} onChange={e=>change(e.target.value)}>
+  return <label>{label}<select aria-label={label} value={value} onChange={e=>change(e.target.value)}>
     {options.map(([id,text])=><option key={id} value={id}>{text}</option>)}
   </select></label>;
 }

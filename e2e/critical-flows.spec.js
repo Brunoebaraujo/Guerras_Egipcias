@@ -62,7 +62,7 @@ test("laboratório processa uma dupla com lados alternados",async({page})=>{
   await openMainMenu(page);
   await page.getByTitle("Jogar contra Bot").click();
   await page.getByRole("button",{name:"Simulação"}).click();
-  await page.getByLabel("Partidas",{exact:true}).selectOption("2");
+  await page.getByRole("combobox",{name:"Partidas",exact:true}).selectOption("2",{timeout:4500});
   await page.getByRole("button",{name:"Simular partidas"}).click();
   await expect(page.getByText(/2 partidas ·/)).toBeVisible();
   await expect(page.getByLabel("Etapa da partida")).toBeVisible();
