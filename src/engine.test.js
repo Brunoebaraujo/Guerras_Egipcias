@@ -33,7 +33,12 @@ describe("power()", () => {
     const s = mkState([amon, aliado, inimigo]);
     expect(power(aliado, ctxOf(s))).toBe(2);          // 1 + Amon
     expect(power(inimigo, ctxOf(s))).toBe(1);         // não recebe
-    expect(power(amon, ctxOf(s))).toBe(5);            // não buffa a si mesmo
+    expect(power(amon, ctxOf(s))).toBe(4);            // não buffa a si mesmo
+  });
+
+  it("Montu custa quatro e mantém a aura de dois", () => {
+    expect(byKey.montu.custo).toBe(4);
+    expect(byKey.montu.efeitos[0].value).toBe(2);
   });
 
   it("Montu dá +2 apenas a Guerreiros do dono", () => {
@@ -270,13 +275,13 @@ describe("Armadura de Ptah", () => {
     // frente na fusão — o valor precisa vir do Poder ESTÁTICO da própria
     // Armadura (impresso + Faixa + mods), sem contar a aura contínua que a
     // estava buffando na hora.
-    const amon = mk("amon");                          // estático: 5
+    const amon = mk("amon");                          // estático: 4
     const arm = mk("armadura", { lane: amon.lane });  // impresso 3, +1 de aura do Amon (não deve contar)
     const s = mkState([amon, arm]);
     resolveArmadura(s, arm);
     expect(arm.dying).toBeTruthy();
     // Amon recebe +3 (Poder estático da Armadura), não +4 (3 impresso + 1 de aura).
-    expect(power(amon, ctxOf(s))).toBe(8);                             // 5 + 3
+    expect(power(amon, ctxOf(s))).toBe(7); // 4 + 3
   });
 
   it("com 2+ aliados, absorve o Poder estático de um e funde no outro", () => {
@@ -303,13 +308,13 @@ describe("Armadura de Ptah", () => {
     const servo = mk("servo", { lane: amon.lane });   // 1 impresso, +1 de aura do Amon
     const arm = mk("armadura", { lane: amon.lane });
     const s = mkState([amon, servo, arm]);
-    // allies = [amon, servo] (ordem de push no board). rng=0 → absorvido = amon (5).
+    // allies = [amon, servo] (ordem de push no board). rng=0 → absorvido = amon (4).
     // semAbsorvido = [servo] → alvo = servo.
     resolveArmadura(s, arm, () => 0);
-    // Servo: 1 impresso + 8 de bênção (3 Armadura + 5 Amon absorvido, estático)
-    // + 1 de aura contínua do próprio Amon (que ainda está em jogo) = 10.
-    expect(power(servo, ctxOf(s))).toBe(10);
-    expect(power(amon, ctxOf(s))).toBe(5);            // Amon não perde nada
+    // Servo: 1 impresso + 7 de bênção (3 Armadura + 4 Amon absorvido, estático)
+    // + 1 de aura contínua do próprio Amon (que ainda está em jogo) = 9.
+    expect(power(servo, ctxOf(s))).toBe(9);
+    expect(power(amon, ctxOf(s))).toBe(4);            // Amon não perde nada
   });
 
   it("combo real: Sia buffa o Ka Errante, a Armadura absorve o Ka e funde no Conselheiro", () => {

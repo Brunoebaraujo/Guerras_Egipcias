@@ -9,6 +9,40 @@ jogador, com servidor autoritativo.
 
 ---
 
+## Versão 2.1.1
+
+- Amon passa de 5 para 4 de Poder e mantém a aura de +1 para as demais cartas aliadas.
+- Montu custa 4 de energia e mantém +2 para os Guerreiros.
+- No primeiro Sinal, Moisés ganha +1 e compra a primeira carta que não seja Praga. Se só houver uma vaga, essa compra tem prioridade sobre a corrente.
+- Nos Sinais seguintes, se o Poder estiver em zero ou abaixo, Moisés recupera para 1 antes de dobrar. O efeito de Maat continua valendo.
+
+### Torneio de balanceamento
+
+Para reproduzir os 10.080 duelos com os oito decks originais, execute `npm run arena -- 10080 5 5 duat21 arena-211.json`. Cada deck disputou 2.520 partidas, alternando os lados. Os resultados medem bots de nível 5.
+
+| Deck | 2.1.0 | Moisés e Montu | 2.1.1 com Amon |
+|---|---:|---:|---:|
+| Padrão | 55,4% | 56,3% | 51,8% |
+| Exército | 56,1% | 50,8% | 52,3% |
+| Sacrifício | 45,8% | 45,7% | 48,5% |
+| Controle | 46,3% | 46,1% | 46,0% |
+| Bênção | 51,5% | 52,6% | 50,4% |
+| Assassinos | 51,2% | 44,2% | 46,6% |
+| Pragas | 40,5% | 50,4% | 51,5% |
+| Animais | 51,1% | 51,5% | 50,2% |
+
+## Versão 2.1.0
+
+Em **Jogar contra Bot** escolha os dois decks e um nível de 1 a 8. O estilo muda a partir do nível 5. Em VR use o seletor antes de entrar ou o botão de nível à esquerda de Iniciar na mesa. Não há envio de jogadas a um serviço de IA. As ações são escolhidas antes do planejamento humano e aplicadas no fechamento.
+
+- Níveis 1–4 usam sorteio, energia, Poder e comparação das vias.
+- Nível 5 avalia habilidades, arquétipos e combinações. Nível 6 explora sequências com largura limitada e resolve as alternativas no motor.
+- Níveis 7 e 8 usam respectivamente até 3 e 9 cenários de resposta. Projetam também uma rodada futura em parte das amostras. As respostas são hipóteses geradas com decks de fábrica e as cartas já públicas. Não representam probabilidades calibradas.
+- A busca pesada usa um worker e um limite de tempo. Se não for possível carregar o worker, o nível 5 assume. A reprodução registra as ações efetivas, pois o tempo disponível pode variar por dispositivo.
+- **Simulação** usa um worker separado sem limite de tempo por decisão, listas de fábrica, sorteios reproduzíveis e alternância de assentos. Salve o JSON antes de sair. A amostra permite navegar pela partida e pelo placar. O laboratório é local e não requer conta.
+- Na raiz, execute `npm run arena -- 10080 5 5 duat21 arena.json` para reproduzir o torneio. Cada confronto usa os dois lados com a mesma semente. O relatório contém contagens de uso, Poder acumulado por rodada, pares em ordem de jogada, energia, ativações, movimentos, sobras de mão e amostras. Divida os totais pelo número de jogos do deck para obter médias.
+- Para comparar níveis sem favorecer o primeiro deck use `node scripts/ladder.mjs 8 5 56`. Cada cenário é repetido com as mesmas compras e os níveis invertidos. Em laboratório, a comparação de níveis com decks distintos também reflete a diferença entre os decks.
+
 ## Versão 2.0.0
 
 O menu abre o modo WebXR em [vr/](https://brunoebaraujo.github.io/Guerras_Egipcias/vr/).

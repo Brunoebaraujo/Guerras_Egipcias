@@ -4,7 +4,7 @@ import MainMenu from "../MainMenu.jsx";
 import {
   CARDS, PRAGAS, TOKENS, byKey, GLYPH, ARCH_COLOR, SIDE_NAME, custoDe,
   resetUid, shuffled, ctxOf,
-  power, laneWins,
+  power, laneWins, laneScore,
   montarLogPartida, decomporPartes,
   cartaTemEfeito,
 } from "../engine.js";
@@ -33,8 +33,13 @@ import {
 import {
   DIMENSOES_FILTRO, FILTROS_VAZIOS, FiltrosGaleria, GradeGaleria,
 } from "./gallery/GalleryComponents.jsx";
-import { BOT_LEVELS, BOT_LEVEL_ORDER } from "../domain/bots/index.js";
-import { runBotPlanning } from "../match/bots/controller.js";
+import {LEVELS} from "../domain/bots/levels.js";
+import {BotSetup,spawnBot} from "./BotSetup.jsx";
+import {prepare} from "../match/bots/task.js";
+import {executePlan,targetAction} from "../match/bots/strategy.js";
+import {randomSeed} from "../domain/rng.js";
+const BOT_LEVELS=Object.fromEntries(LEVELS.map(l=>[l.value,l]));
+const BOT_LEVEL_ORDER=LEVELS.map(l=>l.value);
 
 export { GameMobile } from "./game/MobileGame.jsx";
 export { Lobby, OnlineGame } from "./multiplayer/Multiplayer.jsx";
@@ -85,15 +90,14 @@ export default function App() {
       return r;
     },
   };
-  // Modo "vs Bot": null = hotseat normal. Quando ativo, o Lado B (side 1) é
-  // jogado pelo controller de bots em vez de um segundo humano — ver o efeito
-  // logo abaixo do loop de revelação, que chama runBotPlanning a cada rodada.
-  const [vsBot, setVsBot] = useState(null); // { side: 1, level: "facil" } | null
+  // Na partida local contra a máquina, o bot controla o lado B.
+  const [vsBot, setVsBot] = useState(null);
   const [botPanel, setBotPanel] = useState(false);
-  const [botLevel, setBotLevel] = useState("facil");
+  const [botLevel, setBotLevel] = useState(4);
   const [botDeckChoice, setBotDeckChoice] = useState("aleatorio"); // "aleatorio" | nome do preset
   const [presetEditorOpen, setPresetEditorOpen] = useState(false); // modal desktop de edição de presets
-  const botActedRef = useRef({ round: 0, phase: null });
+  const botTask = useRef(null);
+  const [analysis,setAnalysis]=useState("");
   const [sel, setSel] = useState(null);       // {side, hid}
   const aim = g.awaitingAim;                  // mira pendente vive no ESTADO (match.js)
   const [moving, setMoving] = useState(null); // {uid, side, lane} — Escaravelho
@@ -174,27 +178,33 @@ export default function App() {
   const commit = (s) => setG(s);
   function flash(t) { setMsg(t); clearTimeout(flashRef.current); flashRef.current = setTimeout(() => setMsg(""), 2600); }
 
-  /* Turno do bot: roda uma vez por rodada, assim que o planejamento começa.
-     `botActedRef` evita repetir — sem ele, todo re-render em fase "plan"
-     tentaria jogar de novo (o bot já jogou tudo o que tinha, então não teria
-     efeito visível, mas rodaria `runBotPlanning` à toa a cada digitação do
-     jogador). O bot não passa pelo `dispatch` normal porque erro de bot não é
-     algo que o jogador precise ver piscar na tela — se uma decisão vier
-     rejeitada, o controller para sozinho e o bot só joga menos naquela rodada. */
+  // Planejar com a posição inicial e só executar no fechamento, sem revelar movimentos.
   useEffect(() => {
-    if (!vsBot || g.phase !== "plan" || g.finished || aim) return;
-    const jaJogou = botActedRef.current.round === g.round && botActedRef.current.phase === "plan";
-    if (jaJogou) return;
-    botActedRef.current = { round: g.round, phase: "plan" };
-    const nivel = BOT_LEVELS[vsBot.level];
-    if (!nivel?.decide) return;
-    const { state } = runBotPlanning({ state: g, side: vsBot.side, decide: nivel.decide });
-    if (state !== g) commit(state);
-  }, [vsBot, g.phase, g.finished, g.round, aim]);
+    if (!vsBot || screen!=="game" || g.finished || g.phase!=="plan") return;
+    const task=prepare(g,vsBot,randomSeed(),spawnBot);
+    botTask.current=task;
+    return ()=>{task.cancel();botTask.current=null;};
+  },[vsBot,screen,g.phase,g.finished,g.round]);
+  useEffect(()=>{
+    if(vsBot && aim?.side===vsBot.side) dispatch(targetAction(g));
+    if(vsBot?.explain && g.phase==="revealed"){
+      if(g.board.some(c=>!c.revealed)){ setAnalysis("Trevas · análise adiada"); return; }
+      const diff=[0,1,2].map(l=>laneScore(ctxOf(g),l,1)-laneScore(ctxOf(g),l,0));
+      const text=diff.map((v,i)=>"V"+(i+1)+" "+(v>0?"+":"")+v).join("  ·  ");
+      const weak=diff.indexOf(Math.min(...diff))+1;
+      const lead=diff.filter(v=>v>0).length;
+      const note=lead>=2 ? "Bot lidera em "+lead+" vias" : "Menor margem do bot na via "+weak;
+      const used=g.board.filter(c=>c.owner===1&&c.enteredRound===g.round&&c.revealed);
+      const focus=used.map(c=>c.lane).sort((a,b)=>used.filter(c=>c.lane===b).length-used.filter(c=>c.lane===a).length)[0];
+      const play=focus===undefined?"":("Reforço V"+(focus+1)+" · ");
+      setAnalysis("R"+g.round+" · "+play+note+" · "+text);
+    }
+  },[aim,vsBot,g.phase]);
 
   // Toda transição de partida passa por aqui: chama o redutor puro (match.js) e
   // só aplica se for legal. Ações ilegais viram um aviso na tela (flash).
   function dispatch(action) {
+    if(vsBot && action.side===vsBot.side) return false;
     const r = applyAction(g, action);
     if (r.error) { flash(r.error); return false; }
     commit(r.state);
@@ -203,7 +213,7 @@ export default function App() {
 
   const planning = g.phase === "plan" && !g.finished;
   const isMovable = (c) =>
-    planning && !aim && !c.dying && c.revealed && cartaTemEfeito(c, "moveOnceNextRound") && !c.moved && c.enteredRound < g.round;
+    planning && (!vsBot || c.owner!==vsBot.side) && !aim && !c.dying && c.revealed && cartaTemEfeito(c, "moveOnceNextRound") && !c.moved && c.enteredRound < g.round;
 
   // ------------------------------- ZOOM -------------------------------------
   function zoomBoard(c) {
@@ -272,7 +282,16 @@ export default function App() {
   function startReveal() {
     if (!planning) return;
     setMoving(null); setSel(null);
-    dispatch({ t: "startReveal" });
+    if(!vsBot) return dispatch({ t: "startReveal" });
+    const task=botTask.current;
+    if(!task?.result){flash("O bot está calculando. A revelação começará em seguida.");
+      if(task) task.onReady=()=>{if(botTask.current===task) setG(current=>{
+        if(current.phase!=="plan" || current.finished || current.round!==g.round) return current;
+        return applyAction(executePlan(current,task.result.actions),{t:"startReveal"}).state;
+      });};return;
+    }
+    if(task.result.fallback)flash("Busca indisponível. O bot usou o nível 5 nesta rodada.");
+    commit(applyAction(executePlan(g,task.result.actions),{t:"startReveal"}).state);
   }
 
   function applyAim(target) { dispatch({ t: "aim", targetUid: target.uid }); }
@@ -293,11 +312,11 @@ export default function App() {
      seguem exatamente como antes (mesmo `chosen`). */
   function reset() {
     resetUid(); setSel(null); setMoving(null); setZoom(null); setMsg(""); setFast(false);
-    botActedRef.current = { round: 0, phase: null };
+    setAnalysis("");
     let lists = chosen;
     if (vsBot) {
       const nomes = Object.keys(presets);
-      const nomeEscolhido = nomes[Math.floor(Math.random() * nomes.length)];
+      const nomeEscolhido = vsBot.deckChoice && vsBot.deckChoice!=="aleatorio" ? vsBot.deckChoice : nomes[Math.floor(Math.random() * nomes.length)];
       const novoLadoB = (presets[nomeEscolhido] || presets[nomes[0]]).slice();
       lists = [chosen[0].slice(), novoLadoB];
       setChosen(lists);
@@ -393,41 +412,33 @@ export default function App() {
         ? nomes[Math.floor(Math.random() * nomes.length)]
         : (presets[bot.deckChoice] ? bot.deckChoice : nomes[0]);
       ladoB = (presets[nomeEscolhido] || presets[nomes[0]]).slice();
-      botConfig = { side: 1, level: bot.level, deckName: nomeEscolhido };
+      botConfig = { ...bot, side: 1, level: bot.level, deckName: nomeEscolhido };
     } else if (build[1].length !== DECK_SIZE) {
       flash(`Cada deck precisa ter exatamente ${DECK_SIZE} cartas.`); return;
     }
     const lists = [build[0].slice(), ladoB.slice()];
     setChosen(lists);
-    botActedRef.current = { round: 0, phase: null };
+    setAnalysis("");
     setVsBot(botConfig);
     setG(freshState(lists)); setSel(null); setMoving(null); setFast(false);
     setScreen("game");
   }
 
-  /* Início rápido do menu principal — mesmo espírito do "1v1 Hotseat" (que já
-     pula direto pra partida com presets fixos, sem passar pela tela de
-     Decks). Usa o deck do jogador já montado em `build[0]` se estiver
-     completo; senão cai no preset "Padrão", pra nunca travar num deck vazio
-     na primeira visita. O bot sorteia um preset entre os disponíveis
-     (incluindo edições salvas) e joga no nível Fácil — hoje o único nível
-     que decide de verdade (ver domain/bots/index.js). */
-  function quickBotMatch() {
-    const nomes = Object.keys(presets);
-    const ladoA = build[0].length === DECK_SIZE ? build[0].slice() : (presets["Padrão"] || presets[nomes[0]]).slice();
-    const nomeBot = nomes[Math.floor(Math.random() * nomes.length)];
-    const ladoB = (presets[nomeBot] || presets[nomes[0]]).slice();
-    setChosen([ladoA, ladoB]);
-    botActedRef.current = { round: 0, phase: null };
-    setVsBot({ side: 1, level: "facil", deckName: nomeBot });
-    setG(freshState([ladoA, ladoB])); setSel(null); setMoving(null); setFast(false);
-    setScreen("game");
+  function quickBotMatch(config) {
+    const nomes=Object.keys(presets);
+    const ladoA=config.mine==="atual"?build[0]:presets[config.mine];
+    const nomeBot=config.deckChoice==="aleatorio"?nomes[Math.floor(Math.random()*nomes.length)]:config.deckChoice;
+    const lists=[ladoA.slice(),presets[nomeBot].slice()];
+    setChosen(lists);setAnalysis("");
+    setVsBot({...config,side:1,deckName:nomeBot});
+    setG(freshState(lists));setSel(null);setMoving(null);setFast(false);setScreen("game");
   }
 
   const ctx = ctxOf(g);
   const wins = laneWins(g);
 
   // ============================ TELA: MENU ==================================
+  if(screen==="bot")return <BotSetup presets={presets} custom={build[0].length===DECK_SIZE && build[0].join()!==DECK_LIST.join()} start={quickBotMatch} back={()=>setScreen("menu")}/>;
   if (screen === "menu") {
     return (
       <MainMenu
@@ -440,7 +451,7 @@ export default function App() {
         }}
         onMultiplayer={() => setScreen("mpdeck")}
         onDecks={() => setScreen("deck")}
-        onBot={quickBotMatch}
+        onBot={()=>setScreen("bot")}
       />
     );
   }
@@ -701,7 +712,7 @@ export default function App() {
     return (
       <>
         <GameMobile
-          g={g} ctx={ctx} wins={wins} planning={planning}
+          g={g} ctx={ctx} wins={wins} planning={planning} botInfo={vsBot ? analysis || LEVELS[vsBot.level-1].label : null}
           sel={sel} setSel={setSel} aim={aim} moving={moving} msg={msg} fast={fast}
           startReveal={startReveal} setFast={setFast} reset={reset}
           setScreen={setScreen} setForceView={setForceView}
@@ -754,6 +765,7 @@ export default function App() {
             <div className="flex items-center gap-2 mb-2 flex-wrap">
               <Chip label="Rodada" value={`${g.round}/6`} />
               <Chip label="Energia A" value={g.energy[0]} tone="amber" />
+              {vsBot && <span className="text-xs text-amber-200">{LEVELS[vsBot.level-1].label} {analysis}</span>}
               <Chip label="Energia B" value={g.energy[1]} tone="sky" />
             </div>
 

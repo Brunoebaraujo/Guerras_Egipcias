@@ -1,0 +1,22 @@
+.ge-bots{height:100dvh;overflow:auto;background:radial-gradient(ellipse at top,#123543,#070e16 72%);padding:clamp(12px,4vw,48px) 12px;color:#f5eed9;font:15px/1.5 system-ui}
+.ge-bots article{max-width:620px;margin:auto;padding:clamp(15px,4vw,32px);border:1px solid #957943;border-radius:18px;background:#0b1722ed;box-shadow:0 16px 44px #0007}
+.ge-bots header,.ge-tabs{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ge-bots small{color:#d4b77c;letter-spacing:1px;font-size:11px}
+.ge-bots h1{font:normal clamp(25px,5vw,36px) Georgia;color:#ffdfa1;margin:18px 0}
+.ge-bots button,.ge-bots select{border:1px solid #35505e;border-radius:9px;background:#122734;color:#e2edf0;min-height:44px;padding:8px 12px;cursor:pointer}
+.ge-bots button:hover,.ge-bots button[aria-pressed=true]{color:#ffdf9a;border-color:#d7ac61;background:#352e23}
+.ge-bots button:focus-visible,.ge-bots select:focus-visible{outline:2px solid #64d9ce}
+.ge-tabs button{flex:1}
+.ge-bots label{display:grid;gap:6px;color:#a8c3cd;font-size:13px;min-width:0}
+.ge-bots select{width:100%;min-width:0;font-size:16px}
+.ge-grid,.ge-levels{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;min-width:0}
+.ge-levels{grid-template-columns:repeat(4,1fr);gap:6px}
+.ge-levels button{font-size:13px;padding:6px}
+.ge-bots p,.ge-bots summary{margin:14px 0;color:#bed1d9;font-size:14px}
+.ge-bots .ge-check{display:flex;align-items:center;gap:10px;min-height:48px}
+.ge-bots input,.ge-bots progress{accent-color:#d7ae67}
+.ge-bots .ge-primary{width:100%;background:#e7bf79;color:#14212b;font-weight:750;min-height:48px}
+.ge-bots table,.ge-bots progress,.ge-bots input[type=range]{width:100%;margin:10px 0}
+.ge-bots th,.ge-bots td{padding:6px 3px;border-bottom:1px solid #28404f;text-align:left;font-size:13px}
+.ge-bots section,.ge-bots button+label{margin-top:20px}
+@media(max-width:530px){.ge-levels{grid-template-columns:1fr 1fr}.ge-bots select{padding:6px}.ge-bots label{font-size:12px}}

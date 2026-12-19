@@ -1,11 +1,14 @@
+import {LEVELS} from '../game-core/src/domain/bots/levels.js';
+const levelSelect=document.querySelector('#bot-level');
+for(const l of LEVELS)levelSelect.add(new Option(l.label,l.value,false,l.value===4));
 import * as THREE from '../vendor/three.module.min.js';
-import {MatchCore} from './core.js?v=2.0.0';
-import {createWorld} from './scene.js?v=2.0.0';
-import {createCalibration} from './calibration.js?v=2.0.0';
-import {createGauntlet,canInteract} from './hands.js?v=2.0.0';
-import {createDeckBuilder} from './deck-builder.js?v=2.0.0';
-import {createDeckRoom} from './deck-room.js?v=2.0.0';
-import {registerTools} from './webmcp.js?v=2.0.0';
+import {MatchCore} from './core.js?v=2.1.1';
+import {createWorld} from './scene.js?v=2.1.1';
+import {createCalibration} from './calibration.js?v=2.1.1';
+import {createGauntlet,canInteract} from './hands.js?v=2.1.1';
+import {createDeckBuilder} from './deck-builder.js?v=2.1.1';
+import {createDeckRoom} from './deck-room.js?v=2.1.1';
+import {registerTools} from './webmcp.js?v=2.1.1';
 
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
@@ -51,9 +54,9 @@ function sync(){current=core.snapshot();world.sync(current,current.powers);say(c
 core.addEventListener('runtime:error',e=>say(e.detail.reason));
 core.addEventListener('state:changed',sync);sync();
 let deckBuilder;
-const deckRoom=createDeckRoom(scene,{onScreenshot:scheduleScreenshot,onStart(decks){cancel();const result=core.command('new-match',{decks});if(result.ok){deckBuilder?.setDecks(decks);document.querySelector('#deck-builder').hidden=true;document.body.classList.add('match-ready');world.stage.visible=true;const left=controllers.find(c=>c.userData.inputSource?.handedness==='left');if(left)mountCards(left.userData.grip);pendingRecenter=true;pendingPanel=true;alignAfter=performance.now()+100;say('Decks confirmados. Preparando a mesa de jogo.');}return result;}});
+const deckRoom=createDeckRoom(scene,{getLevel:()=>+levelSelect.value,setLevel:l=>{levelSelect.value=String(l);},onScreenshot:scheduleScreenshot,onStart(decks){cancel();const result=core.command('new-match',{decks,level:+levelSelect.value});if(result.ok){deckBuilder?.setDecks(decks);document.querySelector('#deck-builder').hidden=true;document.body.classList.add('match-ready');world.stage.visible=true;const left=controllers.find(c=>c.userData.inputSource?.handedness==='left');if(left)mountCards(left.userData.grip);pendingRecenter=true;pendingPanel=true;alignAfter=performance.now()+100;say('Decks confirmados. Preparando a mesa de jogo.');}return result;}});
 world.stage.visible=false;
-deckBuilder=createDeckBuilder({root:document.querySelector('#deck-builder'),onStart(decks){cancel();const result=core.command('new-match',{decks});if(result.ok){deckRoom.setDecks(decks);deckRoom.hide();world.stage.visible=true;say('Decks confirmados. Entre em VR ou jogue no desktop.');}return result;}});
+deckBuilder=createDeckBuilder({root:document.querySelector('#deck-builder'),onStart(decks){cancel();const result=core.command('new-match',{decks,level:+levelSelect.value});if(result.ok){deckRoom.setDecks(decks);deckRoom.hide();world.stage.visible=true;say('Decks confirmados. Entre em VR ou jogue no desktop.');}return result;}});
 document.querySelector('#decks').onclick=()=>deckBuilder.open();
 const calibration=createCalibration(scene,world,()=>cancel());
 function openCalibration(){
@@ -247,7 +250,7 @@ renderer.setAnimationLoop((time,frame)=>{
 });
 // Public integration seam: all mutations still pass through command validation.
 window.guerrasVR=Object.freeze({
-  version:'2.0.0',events:core,
+  version:'2.1.1',events:core,
   command(type,payload){cancel();const result=core.command(type,payload);say(result.ok?'Estado atualizado.':result.reason);return result;},
   takeScreenshot:scheduleScreenshot,getLastScreenshot:()=>lastScreenshot,getPlacement:()=>calibration.report(),getState:()=>core.snapshot(),getMetrics:()=>({...lastStats}),
 });

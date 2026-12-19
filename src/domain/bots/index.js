@@ -1,20 +1,5 @@
 // @ts-check
-/* ==========================================================================
-   BOTS — registro de níveis.
-
-   Um nível de bot é só `{ label, decide }`. `decide` segue sempre a mesma
-   assinatura (`{ state, side, rng } -> action | null`), então o controller e a
-   UI nunca precisam saber QUAL nível estão rodando — só chamam o que está
-   registrado aqui. Isso é o que permite trocar a implementação de um nível
-   sem tocar em mais nada além deste arquivo e de `decide.js`.
-
-   "facil" tem heurística de curva (Onda 2: gasta sempre a carta mais cara
-   que cabe). "medio" agora joga de verdade também (Onda 4: avaliação de
-   tabuleiro — ver `decideMedio` em `decide.js` e a nota em `evaluate.js`).
-   "dificil" continua de fora do registro: a UI mostra as três opções, mas só
-   habilita as que já jogam, para não prometer inteligência que ainda não
-   existe.
-   ========================================================================== */
+// Compatibilidade dos testes de caracterização da IA 2.0. Os duelos 2.1 usam levels.js.
 import { decideFacil, decideMedio } from "./decide.js";
 
 export const BOT_LEVELS = {

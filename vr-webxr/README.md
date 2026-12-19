@@ -1,12 +1,12 @@
-# Guerras Egípcias VR — demo jogável 2.0.0
+# Guerras Egípcias VR — demo jogável 2.1.1
 
-Partida local completa contra o bot Fácil da main, com seis rodadas. Usa os módulos originais de regras, efeitos, compra, energia, prioridade, fila de revelação, pontuação e resultado. Sem multiplayer ou contas.
+Partida local completa contra o bot local de nível 1 a 8, com seis rodadas. Usa os módulos originais de regras, efeitos, compra, energia, prioridade, fila de revelação, pontuação e resultado. Sem multiplayer ou contas.
 
 ## Jogar no Quest 2
 
-Abra https://brunoebaraujo.github.io/Guerras_Egipcias/vr/?v=2.0.0 no navegador do Quest e confira **VR / 2.0.0**.
+Abra https://brunoebaraujo.github.io/Guerras_Egipcias/vr/?v=2.1.1 no navegador do Quest e confira **VR / 2.1.1**.
 
-1. Pressione **Entrar na câmara em VR**. A escolha acontece dentro de uma câmara de pirâmide, diante de uma mesa esculpida em pedra.
+1. Escolha o nível no seletor ou use o botão de nível na mesa. Pressione **Entrar na câmara em VR**. A escolha acontece dentro de uma câmara de pirâmide, diante de uma mesa esculpida em pedra.
 2. Use o controle direito para selecionar **Seu deck** ou **Deck do bot**.
 3. Escolha um dos oito presets na mesa ou monte manualmente cada lista. O preset carregado fica iluminado. As listas e a ordem das cartas são as mesmas de `DEFAULT_PRESETS` da versão desktop. Filtros e presets ficam agrupados perto de **Iniciar partida**. O paredão mostra oito cartas por linha; segure uma carta ou o espaço entre elas e arraste para cima ou para baixo.
 4. Vire-se para a esquerda para ver somente as cartas do seu deck e para a direita para ver somente as cartas do bot. Os painéis ficam a 90° da parede frontal e ordenam as cartas por custo, de cima para baixo na coluna esquerda e depois na direita. Selecione qualquer carta do paredão ou desses painéis para abrir a mesma projeção usada durante a partida, agora mais baixa. A seleção nunca altera o deck sozinha: use **Adicionar** ou **Retirar** depois da leitura. A projeção fecha após a ação ou ao selecionar qualquer área externa.

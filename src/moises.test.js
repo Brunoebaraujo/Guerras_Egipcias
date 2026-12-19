@@ -216,13 +216,22 @@ describe("registrarPraga() — a progressão do Moisés", () => {
     expect(registrarPraga(s, "sangue")).toHaveLength(0);
   });
 
-  it("dobrar Poder negativo piora a carta — debuffar Moisés é resposta legítima", () => {
+  it("recupera Moisés zerado em um novo Sinal, mas não numa repetição", () => {
+    const m = mk("moises", { pragasVistas: ["sangue"] });
+    const s = mkState([m]);
+    registrarPraga(s, "sangue");
+    expect(power(m, ctxOf(s))).toBe(0);
+    registrarPraga(s, "ras");
+    expect(power(m, ctxOf(s))).toBe(2);
+  });
+
+  it("a partir do segundo Sinal recupera Poder negativo para 1 e dobra", () => {
     const m = mk("moises", { mods: [{ src: "Gafanhotos", val: -4 }] });
     const s = mkState([m]);
     registrarPraga(s, "sangue");               // 1º Sinal: +1 → -3
     expect(power(m, ctxOf(s))).toBe(-3);
-    registrarPraga(s, "ras");                  // dobra → -6
-    expect(power(m, ctxOf(s))).toBe(-6);
+    registrarPraga(s, "ras");                  // recupera para 1 e dobra
+    expect(power(m, ctxOf(s))).toBe(2);
   });
 });
 
@@ -332,6 +341,23 @@ describe("teto de mão e corrente das Pragas", () => {
   const revelar = (g) => autoReveal(applyAction(g, { t: "startReveal" }).state).state;
   const encher = (n) => Array.from({ length: n }, () => naMao("servo"));
 
+  it("o primeiro Sinal compra uma carta comum além da corrente e preserva a ordem", () => {
+    const h = naMao("sangue");
+    let g = mkMatch({ board: [mk("moises")], hand: [[h], []], deck: [["ras", "servo", "piolhos", "general"], []] });
+    g = revelar(applyAction(g, { t: "place", side: 0, hid: h.hid, lane: 1 }).state);
+    expect(g.hand[0].map(c => c.key)).toEqual(["servo", "ras"]);
+    expect(g.deck[0]).toEqual(["piolhos", "general"]);
+    expect(g.seen[0]).toBe(2);
+  });
+
+  it("com uma vaga a compra do primeiro Sinal precede a corrente", () => {
+    const h = naMao("sangue");
+    let g = mkMatch({ board: [mk("moises")], hand: [[h, ...encher(6)], []], deck: [["ras", "general"], []] });
+    g = revelar(applyAction(g, { t: "place", side: 0, hid: h.hid, lane: 1 }).state);
+    expect(g.hand[0]).toHaveLength(MAO_MAX);
+    expect(g.deck[0]).toEqual(["ras"]);
+  });
+
   it("MAO_MAX vale 7", () => {
     expect(MAO_MAX).toBe(7);
   });
@@ -367,10 +393,7 @@ describe("teto de mão e corrente das Pragas", () => {
     expect(g.deck[0].filter((k) => byKey[k].praga).length).toBe(antes - 1);
   });
 
-  /* A corrente nunca é barrada pelo teto, e isso é estrutural: jogar a Praga
-     abre exatamente o slot que a reposição vai ocupar. O teto morde a compra da
-     RODADA SEGUINTE, não a corrente. É esse desencontro que faz a mão fossilizar
-     em Praga quando se joga uma carta por rodada com a mão cheia. */
+  // Sem a compra de Moisés, jogar uma Praga libera a vaga da corrente.
   it("a corrente repõe mesmo com a mão cheia — jogar a Praga abriu o slot", () => {
     const hp = naMao("sangue");
     let g = mkMatch({ hand: [[hp, ...encher(MAO_MAX - 1)], []], deck: [["ras", "servo"], []] });

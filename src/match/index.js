@@ -112,10 +112,10 @@ const ok = (state) => ({ state });
 /* Compra: shift do topo do deck para a mão. Devolve o hid comprado (ou null).
    Único caminho de compra do jogo — abertura, compra de rodada e corrente das
    Pragas passam todos por aqui, então o teto de mão vive num lugar só. */
-function drawOne(s, side) {
+function drawOne(s, side, index = 0) {
   if (!s.deck[side] || s.deck[side].length === 0) return null;
   if (s.hand[side].length >= MAO_MAX) return null;
-  const key = s.deck[side].shift();
+  const [key] = s.deck[side].splice(index, 1);
   const hid = nextUid(s);
   const card = { hid, key, printed: byKey[key].poder, baked: 0 };
   // Aplica buff reservado pelo Escriba (próxima carta comprada)
@@ -637,6 +637,19 @@ const ACTIONS = {
       // O Sinal do Moisés é o que o olho precisa ver; o badge da própria Praga
       // só aparece quando nenhum Moisés estava em campo para registrá-la.
       const sinais = registrarPraga(s, card.key);
+      // A compra do primeiro Sinal tem prioridade sobre a reposição da Praga.
+      for (const { primeiro, owner } of sinais) {
+        if (!primeiro) continue;
+        const index = s.deck[owner].findIndex((k) => !byKey[k].praga);
+        if (index < 0) continue;
+        const hid = drawOne(s, owner, index);
+        if (hid != null) {
+          s.justDrew?.[owner]?.push(hid);
+          pushLog(s, SIDE_NAME[owner] + " comprou uma carta pelo primeiro Sinal de Moisés.");
+        } else {
+          pushLog(s, SIDE_NAME[owner] + " não comprou pelo primeiro Sinal de Moisés (mão cheia).");
+        }
+      }
       /* Corrente: resolve no reveal, não no jogar. No reveal simultâneo, comprar
          na hora de jogar vazaria informação antes do tempo — e, pior, o teto de
          mão cairia em cima da própria corrente em vez de cair na compra da
