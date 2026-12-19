@@ -59,6 +59,7 @@ export default function App() {
   const freshState = (lists = [DECK_LIST, DECK_LIST]) => freshMatch(lists);
 
   const [g, setG] = useState(() => freshState());
+  const [entered, setEntered] = useState(false);
   const [screen, setScreen] = useState("menu");                 // "menu" | "deck" | "game" | "galeria" | "mpdeck" | "lobby"
   React.useLayoutEffect(() => {
     const root = document.getElementById("root");
@@ -447,7 +448,7 @@ export default function App() {
   if(screen==="bot")return <BotSetup presets={presets} custom={build[0].length===DECK_SIZE && build[0].join()!==DECK_LIST.join()} start={quickBotMatch} back={()=>setScreen("menu")}/>;
   if (screen === "menu") {
     return (
-      <MainMenu
+      <MainMenu showMenu={entered} onEnter={() => setEntered(true)}
         onSolo={() => {
           // Inicia Hotseat com Exército (Side A) vs Sacrifício (Side B)
           setVsBot(null);

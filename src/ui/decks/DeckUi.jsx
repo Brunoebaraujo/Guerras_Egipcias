@@ -454,7 +454,7 @@ function DeckMobile({
   return (
     <div style={{ minHeight: "var(--game-height)", display: "flex", flexDirection: "column", background: "#0c0a09", color: "#e7e5e4", fontFamily: "ui-sans-serif, system-ui, sans-serif" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", borderBottom: "1px solid #292524", position: "sticky", top: 0, background: "#0c0a09", zIndex: 20 }}>
-        <span style={{ fontWeight: 800, letterSpacing: 0.5, color: "#fde68a", fontSize: 14, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>𓂀 Guerras Egípcias</span>
+        <button className="ge-menu-trigger" onClick={() => setScreen("menu")}>‹ Menu</button>
         <span style={{ fontSize: 11, color: "#78716c", flex: "0 0 auto" }}>Decks</span>
         <button onClick={() => setScreen("mpdeck")} style={{ ...chip, marginLeft: "auto", background: "#3730a3", color: "#e0e7ff", border: "1px solid #4f46e5" }} title="Multiplayer online">⚔ Online</button>
         <button onClick={() => setForceView("desktop")} style={chip} title="Ver a interface desktop">🖥</button>

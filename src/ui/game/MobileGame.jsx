@@ -271,6 +271,7 @@ function GameMobile(p) {
     zoomBoard, zoomHand, copiarLog, baixarLog,
     online = false, seat = 0, myReady = false, oppHand = 0, hideSide = null,
   } = p;
+  const menu = useRef(null);
   const disabled = !planning || !!aim || !!moving;
   const phaseLabel = planning ? "Planejar" : g.phase === "revealing" ? "Revelando…" : "Revelado";
   const phaseBg = planning ? "#1c1917" : g.phase === "revealing" ? "#1e1b4b" : "#064e3b";
@@ -289,10 +290,17 @@ function GameMobile(p) {
       <style>{"body{background:#0c0a09;margin:0}"}</style>
 
       {/* Cabeçalho compacto: rodada, placar, assento */}
-      <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 8px", borderBottom: "1px solid #292524", position: "sticky", top: 0, background: "#0c0a09", zIndex: 20, fontSize: 11 }}>
-        <span style={{ fontWeight: 800, letterSpacing: 0.5, color: "#fde68a", fontSize: 13, whiteSpace: "nowrap" }}>𓂀</span>
-        <span style={{ color: "#78716c" }}>R {g.round}</span>
-        {p.botInfo && <span style={{color:"#f5d88d",fontSize:10,maxWidth:"54%",lineHeight:1.25}}>{p.botInfo}</span>}
+      <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "2px 8px", borderBottom: "1px solid #292524", position: "sticky", top: 0, background: "#0c0a09", zIndex: 20, fontSize: 11 }}>
+        <button className="ge-menu-trigger" onClick={() => menu.current.showModal()}>☰ Menu</button>
+        <dialog ref={menu} className="ge-sheet ge-actions" aria-label="Menu da partida">
+          <header><strong>Rodada {g.round} / 6</strong><button onClick={() => menu.current.close()}>Continuar</button></header>
+          {!online && <button onClick={() => { menu.current.close(); reset(); }}>Reiniciar partida</button>}
+          <button onClick={() => { menu.current.close(); online ? reset() : setScreen("menu"); }}>
+            {online ? "Sair da partida" : "Sair para o menu principal"}
+          </button>
+        </dialog>
+        <span style={{ color: "#ffe3a0", fontSize: 13, whiteSpace: "nowrap" }}>R {g.round}</span>
+        {p.botInfo && <span style={{color:"#f5d88d",fontSize:11,flex:1,minWidth:0,lineHeight:1.25}}>{p.botInfo}</span>}
         <span style={{ marginLeft: "auto" }}>
           <b style={{ color: "#fcd34d" }}>A {wins[0]}</b> <span style={{ color: "#57534e" }}>×</span> <b style={{ color: "#7dd3fc" }}>{wins[1]} B</b>
         </span>

@@ -143,7 +143,6 @@ test("iPhone em tela cheia mantém a abertura, os cabeçalhos e as ações dentr
   const back = page.getByRole("button",{name:/Menu/});
   await reachable(back);
   await back.click();
-  await start.click();
   await page.getByTitle("Decks").click();
   await reachable(page.getByTitle("Multiplayer online"));
   await reachable(page.getByRole("button",{name:/Hotseat/}));
@@ -151,4 +150,32 @@ test("iPhone em tela cheia mantém a abertura, os cabeçalhos e as ações dentr
   await reachable(page.getByRole("button",{name:"Revelar",exact:true}));
   await expect(page.getByText("R 1",{exact:true})).toBeVisible();
   expect((await page.getByText("R 1",{exact:true}).boundingBox()).y).toBeGreaterThanOrEqual(59);
+});
+
+test("iPhone instalado com altura reduzida mantém Menu acessível e rodapé junto ao indicador", async ({page})=>{
+  await page.setViewportSize({width:393,height:852});
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,"standalone",{value:true});
+    Object.defineProperty(screen,"width",{value:393});
+    Object.defineProperty(screen,"height",{value:852});
+    Object.defineProperty(window,"innerHeight",{value:793,configurable:true});
+  });
+  await page.goto(appPath);
+  await page.addStyleTag({content:":root{--safe-top:59px;--safe-bottom:34px;--viewport-height:793px}"});
+  await page.getByRole("button",{name:"Iniciar",exact:true}).click();
+  await page.getByTitle("Decks").click();
+  const menu=page.getByRole("button",{name:/Menu/});
+  await menu.click();
+  await page.getByTitle("Jogar contra Bot").click();
+  await menu.click();
+  await page.getByTitle("Solo (Hotseat)").click();
+  await menu.click();
+  await page.getByRole("button",{name:"Continuar",exact:true}).click();
+  const top=await menu.boundingBox();
+  expect(top.y).toBeGreaterThanOrEqual(79);
+  const dock=await page.locator(".ge-dock").boundingBox();
+  expect(Math.abs(dock.y+dock.height-818)).toBeLessThan(2);
+  await menu.click();
+  await page.getByRole("button",{name:/Sair para o menu principal/}).click();
+  await expect(page.getByTitle("Decks")).toBeVisible();
 });
