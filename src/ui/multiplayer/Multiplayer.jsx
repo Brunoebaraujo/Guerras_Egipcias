@@ -280,7 +280,7 @@ function Lobby({ onBack, deck }) {
     ws.onopen = () => {
       reconnectAttemptRef.current = 0;
       setStatus("conectado"); setNote("");
-      ws.send(JSON.stringify({ t: "hello", name: nm, protocolVersion: PROTOCOL_VERSION, resumeToken: resumeTokenRef.current || undefined }));
+      ws.send(JSON.stringify({ t: "hello", sig: CONTENT_SIG, name: nm, protocolVersion: PROTOCOL_VERSION, resumeToken: resumeTokenRef.current || undefined }));
     };
     ws.onclose = () => {
       if (manualCloseRef.current) { setStatus("desconectado"); return; }
@@ -299,6 +299,13 @@ function Lobby({ onBack, deck }) {
         ws.close(); return;
       }
       if (!sequenceGuardRef.current(m.seq)) return;
+      if (m.t === "welcome" && m.sig !== CONTENT_SIG) {
+        manualCloseRef.current = true;
+        setStatus("erro");
+        setNote("Coleção incompatível com o servidor. Atualize o jogo e tente novamente.");
+        ws.close();
+        return;
+      }
       if (m.t === "welcome") setServidor({ sig: m.sig || null, cards: m.cards || 0, version: m.version || "?", protocolVersion: m.protocolVersion });
       else if (m.t === "session") {
         resumeTokenRef.current = m.resumeToken || "";

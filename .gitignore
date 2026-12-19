@@ -22,3 +22,7 @@ vr-unity/*.user
 vr-unity/*.userprefs
 vr-unity/.idea/
 vr-unity/.vs/
+
+# Gerados a partir do motor e das ilustrações compartilhadas
+/public/vr/game-core/
+/public/vr/card-art/

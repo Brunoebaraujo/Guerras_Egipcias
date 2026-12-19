@@ -33,7 +33,8 @@
 import http from "http";
 import { WebSocketServer } from "ws";
 import { randomUUID } from "crypto";
-import { freshMatch, applyAction, PLAGUE_SHOWCASE_MS } from "../src/match.js";
+import { createRecord, applyRecorded } from "../src/match/record.js";
+import { freshMatch, PLAGUE_SHOWCASE_MS } from "../src/match.js";
 import { CARD_KEYS, CONTENT_SIG } from "../src/engine.js";
 import { deckValido } from "../src/deckLibrary.js";
 import { filterStateForSeat } from "../src/net/filterState.js";
@@ -129,6 +130,7 @@ function tryStartMatch(room) {
   if (!M.decks[0] || !M.decks[1]) return;
   guard("tryStartMatch", () => {
     M.state = freshMatch([M.decks[0], M.decks[1]]);
+    M.record = createRecord(M.decks, M.state);
     M.matchId = M.matchId || randomUUID();
     logEvent("match_started", { roomId: room.id, matchId: M.matchId, seed: M.state.random?.seed });
     M.ready = [false, false];
@@ -140,7 +142,7 @@ function startReveal(room) {
   const M = room.match;
   if (!M || !M.state || M.broken) return;
   guard("startReveal", () => {
-    const r = applyAction(M.state, { t: "startReveal" });
+    const r = applyRecorded(M, { t: "startReveal" });
     if (r.error) return;
     M.state = r.state;
     broadcastState(room);
@@ -163,7 +165,7 @@ function pumpReveal(room) {
   guard("pumpReveal", () => {
     if (M.state.awaitingAim) { broadcastState(room); return; }
     if (M.state.phase !== "revealing") { M.ready = [false, false]; broadcastState(room); return; }
-    const r = applyAction(M.state, { t: "step" });
+    const r = applyRecorded(M, { t: "step" });
     if (r.error) return;
     M.state = r.state;
     broadcastState(room);
@@ -182,7 +184,7 @@ function pumpReveal(room) {
       clearTimeout(M.revealTimer);
       M.revealTimer = setTimeout(() => guard("ackPraga", () => {
         if (!room.match || room.match !== M || M.broken) return;
-        const ack = applyAction(M.state, { t: "ackPlagueShowcase" });
+        const ack = applyRecorded(M, { t: "ackPlagueShowcase" });
         if (ack.error) return;
         M.state = ack.state;
         pumpReveal(room);
@@ -211,7 +213,7 @@ function advanceRound(room) {
   const M = room.match;
   if (!M || !M.state || M.broken) return;
   guard("advanceRound", () => {
-    const r = applyAction(M.state, { t: "nextRound" });
+    const r = applyRecorded(M, { t: "nextRound" });
     if (r.error) return;
     M.state = r.state;
     M.ready = [false, false];
@@ -296,6 +298,12 @@ wss.on("connection", (ws) => {
         ws.close(1002, "Protocolo incompatível");
         return;
       }
+      if (m.sig !== CONTENT_SIG) {
+        send(ws, { t: "error", code: "CONTENT_MISMATCH", msg: "Coleção incompatível. Atualize o jogo." });
+        ws.close(1002, "Coleção incompatível");
+        return;
+      }
+      ws.compatible = true;
       if (typeof m.resumeToken === "string" && m.resumeToken !== c.resumeToken) {
         const resumed = [...clients.entries()].find(([, candidate]) => candidate.resumeToken === m.resumeToken);
         if (resumed) {
@@ -312,6 +320,7 @@ wss.on("connection", (ws) => {
       }
     }
 
+    if (!ws.compatible) return;
     const now = Date.now();
     if (now - c.rate.since >= RATE_WINDOW_MS) c.rate = { since: now, count: 0 };
     c.rate.count += 1;
@@ -389,7 +398,7 @@ wss.on("connection", (ws) => {
         // já mandava — faltava aqui, então online a tecla não fazia nada.
         if (!isPlanningActionType(a.t)) { send(ws, { t: "error", msg: "Ação inválida: " + a.t }); break; }
         const action = { ...a, side: c.seat };
-        const r = applyAction(M.state, action);
+        const r = applyRecorded(M, action);
         if (r.error) { send(ws, { t: "error", msg: r.error }); break; }
         M.state = r.state;
         M.ready[c.seat] = false;
@@ -420,7 +429,7 @@ wss.on("connection", (ws) => {
         if (!M || !M.state || !M.state.awaitingAim) break;
         if (M.state.awaitingAim.side !== c.seat) { send(ws, { t: "error", msg: "A mira e do adversario." }); break; }
         const act = m.t === "aim" ? { t: "aim", targetUid: m.targetUid } : { t: "skipAim" };
-        const r = applyAction(M.state, act);
+        const r = applyRecorded(M, act);
         if (r.error) { send(ws, { t: "error", msg: r.error }); break; }
         M.state = r.state;
         broadcastState(room);

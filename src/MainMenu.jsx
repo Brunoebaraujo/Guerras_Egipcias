@@ -105,7 +105,7 @@ export default function MainMenu({ onSolo, onMultiplayer, onDecks, onBot }) {
 
   return (
     <div style={{
-      height: "100dvh",
+      minHeight: "100dvh",
       width: "100%",
       backgroundColor: "#000",
       display: "flex",
@@ -114,7 +114,7 @@ export default function MainMenu({ onSolo, onMultiplayer, onDecks, onBot }) {
       position: "relative",
       fontFamily: "ui-sans-serif, system-ui, sans-serif",
       padding: "20px",
-      overflow: "hidden",
+      overflow: "auto",
       boxSizing: "border-box",
     }}>
       {/* Grade 2×2 */}
@@ -168,6 +168,18 @@ export default function MainMenu({ onSolo, onMultiplayer, onDecks, onBot }) {
             </div>
           </div>
         ))}
+        <a href={base + "vr/"} style={{
+          gridColumn: "1 / -1", display: "flex", alignItems: "center", justifyContent: "center",
+          gap: 12, minHeight: 54, border: "1px solid #ccaa60", borderRadius: 12,
+          background: "linear-gradient(115deg,#111b32,#09282f)", color: "#ffe2a3",
+          textDecoration: "none", fontWeight: 700,
+        }}>
+          <svg width="30" height="22" viewBox="0 0 30 22" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+            <path d="M5 4h20q3 0 3 4v8q0 3-4 3h-4l-5-5-5 5H6q-4 0-4-3V8q0-4 3-4Z"/>
+            <circle cx="9" cy="11" r="2.8"/><circle cx="21" cy="11" r="2.8"/>
+          </svg>
+          Jogar em VR
+        </a>
       </div>
     </div>
   );

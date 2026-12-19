@@ -29,6 +29,7 @@
 export const SIA = {
   key: "sia",
   nome: "Sia",
+  nomeCurto: "Sia",
   tipo: "Divindade",
   custo: 4,
   poder: 2,

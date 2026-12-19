@@ -35,3 +35,17 @@ test("fluxo multiplayer chega à tela de conexão", async ({ page }) => {
   await expect(page.getByLabel("Servidor")).toBeVisible();
   await expect(page.getByRole("button", { name: "Conectar" })).toBeVisible();
 });
+
+for (const width of [390, 1280]) {
+  test("menu abre a câmara VR em " + width + "px", async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await openMainMenu(page);
+    const link = page.getByRole("link", { name: "Jogar em VR" });
+    await expect(link).toBeVisible();
+    await link.click();
+    await expect(page).toHaveURL(/\/vr\/$/);
+    await expect(page).toHaveTitle(/VR 2\.0\.0/);
+    const response = await page.request.get(appPath + "vr/game-core/provenance.json");
+    expect((await response.json()).cards).toBeGreaterThanOrEqual(81);
+  });
+}
