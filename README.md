@@ -11,9 +11,25 @@ jogador, com servidor autoritativo.
 
 ## Versão 2.1.1
 
+- Amon passa de 5 para 4 de Poder e mantém a aura de +1 para as demais cartas aliadas.
 - Montu custa 4 de energia e mantém +2 para os Guerreiros.
 - No primeiro Sinal, Moisés ganha +1 e compra a primeira carta que não seja Praga. Se só houver uma vaga, essa compra tem prioridade sobre a corrente.
 - Nos Sinais seguintes, se o Poder estiver em zero ou abaixo, Moisés recupera para 1 antes de dobrar. O efeito de Maat continua valendo.
+
+### Torneio de balanceamento
+
+Para reproduzir os 10.080 duelos com os oito decks originais, execute `npm run arena -- 10080 5 5 duat21 arena-211.json`. Cada deck disputou 2.520 partidas, alternando os lados. Os resultados medem bots de nível 5.
+
+| Deck | 2.1.0 | Moisés e Montu | 2.1.1 com Amon |
+|---|---:|---:|---:|
+| Padrão | 55,4% | 56,3% | 51,8% |
+| Exército | 56,1% | 50,8% | 52,3% |
+| Sacrifício | 45,8% | 45,7% | 48,5% |
+| Controle | 46,3% | 46,1% | 46,0% |
+| Bênção | 51,5% | 52,6% | 50,4% |
+| Assassinos | 51,2% | 44,2% | 46,6% |
+| Pragas | 40,5% | 50,4% | 51,5% |
+| Animais | 51,1% | 51,5% | 50,2% |
 
 ## Versão 2.1.0
 

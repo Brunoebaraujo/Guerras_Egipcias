@@ -25,12 +25,16 @@ test('reset refunds only this round, invalid lanes fail, unrevealed power does n
 });
 test('player and bot decks are chosen independently before a match',()=>{
  for(const [name,deck] of Object.entries(PRESETS))assert.equal(validateDeck(deck).ok,true,name);
- const decks=[PRESETS.Controle,PRESETS.Animais],c=new MatchCore({seed:19,decks}),initial=c.snapshot();
+ const decks=[PRESETS.Controle,PRESETS.Animais],c=new MatchCore({seed:19,botSeed:2,decks}),initial=c.snapshot();
  assert.ok(initial.cards.filter(card=>card.zone==='hand').every(card=>decks[0].includes(card.key)));
  assert.equal(validateDeck(decks[0]).ok,true);assert.equal(validateDecks(decks).ok,true);
  const before=JSON.stringify(initial);assert.equal(c.command('new-match',{decks:[['servo'],decks[1]]}).ok,false);assert.equal(JSON.stringify(c.snapshot()),before);
  assert.equal(c.command('end-turn').ok,true);for(let i=0;c.snapshot().phase!=='plan'&&i<80;i++)c.tick(1);
- const botCards=c.snapshot().cards.filter(card=>card.owner===1&&card.zone==='board');assert.ok(botCards.length>0);assert.ok(botCards.every(card=>decks[1].includes(card.key)));
+ const botCards=c.snapshot().cards.filter(card=>card.owner===1&&card.zone==='board');assert.ok(botCards.length>0);
+ // O Ganso cria uma ficha que não faz parte das doze cartas escolhidas.
+ assert.ok(botCards.some(card=>card.key==='ganso'));
+ assert.ok(botCards.some(card=>card.key==='token-ganso'));
+ assert.ok(botCards.every(card=>decks[1].includes(card.key)||card.key==='token-ganso'));
  const replacement=[PRESETS.Exército,PRESETS.Sacrifício];assert.equal(c.command('new-match',{decks:replacement}).ok,true);assert.ok(c.snapshot().cards.filter(card=>card.zone==='hand').every(card=>replacement[0].includes(card.key)));
 });
 test('the eight presets match the desktop source order and contents',()=>{

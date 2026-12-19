@@ -54,7 +54,7 @@ export const CARDS = [
     trigger: "entrar", efeitos: [{ id: "reserveNextReveal", value: 3 }], arte: "heka",
     lore: "Heka é a magia que precede a criação — a força que anima o gesto dos deuses. Antes que qualquer poder se manifeste, Heka já o preparou.",
     texto: "Ao Entrar: sua próxima carta revelada nesta rodada entra com +3 de Poder permanente." },
-  { key: "amon", nome: "Amon", tipo: "Divindade", custo: 5, poder: 5, arch: "buff",
+  { key: "amon", nome: "Amon", tipo: "Divindade", custo: 5, poder: 4, arch: "buff",
     trigger: "continuo", efeitos: [{ id: "auraAllOtherAllies", value: 1 }], arte: "amon",
     lore: "Rei dos deuses e senhor dos ventos, Amon ergue os exércitos do Egito sob a luz eterna do Sol.",
     texto: "Contínuo: +1 a todas as suas outras cartas em jogo (todas as vias)." },
