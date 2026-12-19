@@ -3,11 +3,9 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {MatchCore,DECKS,PRESETS,validateDeck,validateDecks} from '../../public/vr/src/core.js';
-import {freshMatch,applyAction,isAimable} from '../../src/match/index.js';
+import {freshMatch,applyAction} from '../../src/match/index.js';
 import {CONTENT_SIG,CARD_KEYS,ctxOf,laneScore,matchResult} from '../../src/domain/engine.js';
-import {runBotPlanning} from '../../src/match/bots/controller.js';
-import {decideFacil} from '../../src/domain/bots/index.js';
-import {createRng} from '../../src/domain/rng.js';
+import {plan,observation,executePlan,targetAction} from '../../src/match/bots/strategy.js';
 
 test('VR loads the current engine byte for byte',async()=>{
  const manifest=JSON.parse(await readFile(new URL('../../public/vr/game-core/provenance.json',import.meta.url)));
@@ -37,30 +35,31 @@ test('player and bot decks are chosen independently before a match',()=>{
 });
 test('the eight presets match the desktop source order and contents',()=>{
  assert.deepEqual(PRESETS,{
-  'Padrão':['montu','carruagem','guardareal','armadura','escaravelho','heh','enxame','mumia','sobek','hathor','set','selo'],
-  'Exército':['servo','arqueiro','escaravelho','heka','lanceiro','carruagem','enxame','montu','guardareal','amon','general','colosso'],
-  'Sacrifício':['servo','bennu','mumia','armadura','heka','sobek','enxame','sekhmet','apofis','osiris','diluvio','amheh'],
-  'Controle':['anubis','maat','selo','sekhmet','amon','hathor','montu','osiris','guardareal','colosso','general','set'],
-  'Bênção':['renenutet','hathor','heka','armadura','servo','arqueiro','lanceiro','carruagem','guardareal','escaravelho','montu','amon'],
+  'Padrão':["servo","arqueiro","escaravelho","heka","lanceiro","hathor","carruagem","enxame","guardareal","set","general","amon"],
+  'Exército':["servo","arqueiro","escaravelho","lanceiro","carruagem","montu","guardareal","armadura","selo","heh","general","assassino-medjay"],
+  'Sacrifício':["servo","bennu","mumia","apep","hathor","sobek","escaravelho","sekhmet","osiris","guardareal","general","colosso"],
+  'Controle':["apep","escaravelho","lanceiro","hathor","anubis","maat","selo","sekhmet","amon","guardareal","general","set"],
+  'Bênção':["renenutet","hathor","heka","armadura","servo","arqueiro","lanceiro","hu","guardareal","escaravelho","nut","amon"],
   'Assassinos':['servo','arqueiro','sicario','heka','senti','enxame','hemsu','montu','semerj','akhu','general','seqer-mau'],
-  'Pragas':['moises','servo','arqueiro','lanceiro','carruagem','guardareal','general','montu','armadura','hathor','escaravelho','selo'],
+  'Pragas':["moises","servo","arqueiro","lanceiro","carruagem","guardareal","general","colosso","apep","hathor","escaravelho","armadura"],
   'Animais':['cao','cabra-nilo','ganso','gato','macaco','hiena','garca','rebanho','domador','apis','amon','escaravelho'],
  });
 });
 test('full matches against bot agree with direct main engine, including queue and final result',()=>{
  for(let seed=0;seed<40;seed++){
-  const c=new MatchCore({seed});let ref=freshMatch(DECKS,{seed});const rng=createRng(`${seed}:bot`);
+  const c=new MatchCore({seed,botSeed:seed+99});let ref=freshMatch(DECKS,{seed});
   const apply=action=>{const r=applyAction(ref,action);assert.ok(!r.error,r.error);ref=r.state;};
   let n=0;
   while(!ref.finished&&n++<250){
    if(ref.phase==='plan'){
+    const bot=plan(observation(ref,1),1,4,(seed+99)+'bot'+ref.round);
     for(const h of [...ref.hand[0]]){const lane=[seed%3,(seed+1)%3,(seed+2)%3].find(lane=>!applyAction(ref,{t:'place',side:0,hid:h.hid,lane}).error);if(lane!==undefined){assert.equal(c.command('play-lane',{cardId:'h-'+h.hid,lane}).ok,true);apply({t:'place',side:0,hid:h.hid,lane});}}
-    ref=runBotPlanning({state:ref,side:1,decide:decideFacil,rng}).state;apply({t:'startReveal'});assert.equal(c.command('end-turn').ok,true);
+    ref=executePlan(ref,bot.actions);apply({t:'startReveal'});assert.equal(c.command('end-turn').ok,true);
     for(const card of c.snapshot().cards.filter(x=>x.owner===1&&!x.revealed)){assert.equal(card.hidden,true);assert.equal(card.key,null);assert.equal(card.power,null);}
     assert.equal(c.command('end-turn').ok,false);
    }else if(ref.awaitingAim?.side===0){apply({t:'skipAim'});assert.equal(c.command('skip-aim').ok,true);}
    else {
-    let action;if(ref.awaitingAim){const targets=ref.board.filter(card=>isAimable(ref,card));action=targets.length?{t:'aim',targetUid:targets[Math.floor(rng()*targets.length)].uid}:{t:'skipAim'};}
+    let action;if(ref.awaitingAim)action=targetAction(ref);
     else action={t:ref.awaitingPlagueShowcase?'ackPlagueShowcase':ref.phase==='revealed'?'nextRound':'step'};
     apply(action);c.tick(1);
    }

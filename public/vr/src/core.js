@@ -1,9 +1,9 @@
 // Presentation adapter. Rules and bot decisions are unmodified modules from main.
 import {freshMatch,applyAction,isAimable} from '../game-core/src/match/index.js';
 import {CARDS,byKey,ctxOf,laneScore,laneWins,matchResult,power,custoDe,cartaTemEfeito} from '../game-core/src/domain/engine.js';
-import {decideFacil} from '../game-core/src/domain/bots/index.js';
-import {runBotPlanning} from '../game-core/src/match/bots/controller.js';
-import {createRng,randomSeed} from '../game-core/src/domain/rng.js';
+import {prepare} from '../game-core/src/match/bots/task.js';
+import {executePlan,targetAction} from '../game-core/src/match/bots/strategy.js';
+import {randomSeed} from '../game-core/src/domain/rng.js';
 export const DECKS=Object.freeze([
  ['servo','arqueiro','lanceiro','carruagem','guardareal','montu','hathor','escaravelho','heka','mumia','sobek','anubis'],
  ['cao','cabra-nilo','ganso','gato','macaco','hiena','garca','rebanho','domador','apis','amon','escaravelho']
@@ -17,10 +17,15 @@ export function validateDeck(deck){if(!Array.isArray(deck)||deck.length!==DECK_S
 export function validateDecks(decks){if(!Array.isArray(decks)||decks.length!==2)return {ok:false,reason:'Escolha o seu deck e o deck do bot.'};for(const deck of decks){const result=validateDeck(deck);if(!result.ok)return result;}return {ok:true};}
 export const SLOT_IDS=Object.freeze(Array.from({length:12},(_,i)=>`p-${Math.floor(i/4)}-${i%4}`));
 export class MatchCore extends EventTarget {
- #state; #slots=new Map(); #botRng; #wait=0; #revealTotal=0; #seed; #decks;
- constructor({seed=randomSeed(),decks=DECKS}={}){super();this.newMatch(seed,decks);}
+ #state; #slots=new Map(); #task; #level=4; #strategySeed; #wait=0; #revealTotal=0; #seed; #decks;
+ constructor({seed=randomSeed(),decks=DECKS,level=4,botSeed=randomSeed()}={}){super();this.#level=level;this.#strategySeed=botSeed;this.newMatch(seed,decks);}
  emit(type,detail){this.dispatchEvent(new CustomEvent(type,{detail:structuredClone(detail)}));}
- newMatch(seed=randomSeed(),decks=this.#decks||DECKS){const valid=validateDecks(decks);if(!valid.ok)return valid;this.#decks=decks.map(deck=>deck.slice());this.#seed=seed;this.#state=freshMatch(this.#decks,{seed});this.#botRng=createRng(`${seed}:bot`);this.#slots.clear();this.#wait=0;this.#revealTotal=0;this.changed();return {ok:true};}
+ newMatch(seed=randomSeed(),decks=this.#decks||DECKS){const valid=validateDecks(decks);if(!valid.ok)return valid;this.#decks=decks.map(deck=>deck.slice());this.#seed=seed;this.#state=freshMatch(this.#decks,{seed});this.prepareBot();this.#slots.clear();this.#wait=0;this.#revealTotal=0;this.changed();return {ok:true};}
+ prepareBot(){
+  this.#task?.cancel();
+  this.#task=prepare(this.#state,{level:this.#level,budget:600},this.#strategySeed+'bot'+this.#state.round,
+   ()=>new Worker(new URL('../game-core/src/match/bots/worker.js',import.meta.url),{type:'module'}));
+ }
  changed(){this.assignSlots();this.emit('state:changed',this.snapshot());}
  assignSlots(){
   const s=this.#state;
@@ -42,7 +47,7 @@ export class MatchCore extends EventTarget {
    cards.push({...describe(c,id,c.owner===1&&!c.revealed),zone:'board',slot,active:s.lastReveal?.uid===c.uid,owner:c.owner,revealed:c.revealed,aimable:s.awaitingAim?.side===0&&isAimable(s,c),movable:this.moveLanes(c.uid).length>0,pickup:s.phase==='plan'&&!s.finished&&c.owner===0&&!c.revealed&&c.enteredRound===s.round,activation});
   }
   const aim=s.awaitingAim;
-  return {seed:this.#seed,turn:s.round,phase:s.phase,energy:s.energy[0],deck:s.deck[0].length,opponentDeck:s.deck[1].length,opponentHand:s.hand[1].length,hand:s.hand[0].map(h=>'h-'+h.hid),cards,board,opponentPower:[0,1,2].map(l=>laneScore(ctx,l,1)),powers:this.powers(),wins:laneWins(s),priority:s.priority,ended:s.finished,result:s.finished?matchResult(s):null,queue:{remaining:s.queue.length,total:this.#revealTotal,items:s.queue.map(uid=>s.board.find(c=>c.uid===uid)).filter(Boolean).map(c=>({owner:c.owner,lane:c.lane,name:c.owner===0||c.revealed?byKey[c.key].nome:'Carta oculta'}))},aim:aim?{side:aim.side,name:aim.srcNome,needs:aim.needs}:null,lastReveal:s.lastReveal?('b-'+s.lastReveal.uid):null,effect:s.phase==='revealing'?s.effect?.text||'':'',message:this.message()};
+  return {level:this.#level,seed:this.#seed,turn:s.round,phase:s.phase,energy:s.energy[0],deck:s.deck[0].length,opponentDeck:s.deck[1].length,opponentHand:s.hand[1].length,hand:s.hand[0].map(h=>'h-'+h.hid),cards,board,opponentPower:[0,1,2].map(l=>laneScore(ctx,l,1)),powers:this.powers(),wins:laneWins(s),priority:s.priority,ended:s.finished,result:s.finished?matchResult(s):null,queue:{remaining:s.queue.length,total:this.#revealTotal,items:s.queue.map(uid=>s.board.find(c=>c.uid===uid)).filter(Boolean).map(c=>({owner:c.owner,lane:c.lane,name:c.owner===0||c.revealed?byKey[c.key].nome:'Carta oculta'}))},aim:aim?{side:aim.side,name:aim.srcNome,needs:aim.needs}:null,lastReveal:s.lastReveal?('b-'+s.lastReveal.uid):null,effect:s.phase==='revealing'?s.effect?.text||'':'',message:this.message()};
  }
  message(){const s=this.#state;if(s.finished){const r=matchResult(s);return `${r.side===-1?'EMPATE':r.side===0?'VOCÊ VENCEU':'O BOT VENCEU'} · ${laneWins(s).join(' × ')} vias${r.tiebreak?' · desempate por poder':''}`;}if(s.awaitingAim?.side===0)return `Escolha um alvo ${s.awaitingAim.needs==='ally'?'aliado':'inimigo'} iluminado.`;if(s.phase==='revealing')return `Revelando · ${s.queue.length} na fila${s.effect?.text?' · '+s.effect.text:''}`;if(s.phase==='revealed')return 'Resolvendo o fim da rodada…';return `Rodada ${s.round}/6 · ${s.energy[0]} energia · selecione carta e via.`;}
  moveLanes(uid){const s=this.#state;if(s.phase!=='plan'||s.finished)return [];const c=s.board.find(c=>c.uid===uid&&c.owner===0&&c.revealed);if(!c)return [];return [0,1,2].filter(lane=>lane!==c.lane&&!applyAction(s,{t:'move',side:0,uid,lane}).error);}
@@ -55,7 +60,7 @@ export class MatchCore extends EventTarget {
  apply(action){const r=applyAction(this.#state,action);if(r.error)return {ok:false,reason:r.error};this.#state=r.state;return {ok:true};}
  command(type,payload={}){
   this.emit('intent',{type,payload});let result;
-  if(type==='new-match')return this.newMatch(randomSeed(),payload.decks||this.#decks);
+  if(type==='new-match'){if(Number.isInteger(payload.level)&&payload.level>=1&&payload.level<=8)this.#level=payload.level;return this.newMatch(randomSeed(),payload.decks||this.#decks);}
   if(this.#state.finished)return {ok:false,reason:'Partida encerrada. Selecione NOVA PARTIDA.'};
   if(type==='play-lane'){
    const {cardId,lane}=payload;if(!Number.isInteger(lane)||!this.nextSlot(cardId,lane))return {ok:false,reason:'Via indisponível ou energia insuficiente.'};
@@ -66,17 +71,19 @@ export class MatchCore extends EventTarget {
   else if(type==='aim'&&this.#state.awaitingAim?.side===0)result=this.apply({t:'aim',targetUid:Number(payload.cardId?.slice(2))});
   else if(type==='skip-aim'&&this.#state.awaitingAim?.side===0)result=this.apply({t:'skipAim'});
   else if(type==='end-turn'&&this.#state.phase==='plan'){
-   const planned=runBotPlanning({state:this.#state,side:1,decide:decideFacil,rng:this.#botRng});
-   if(planned.stopped!=='done')return {ok:false,reason:'O bot não concluiu o planejamento.'};
-   this.#state=planned.state;result=this.apply({t:'startReveal'});this.#revealTotal=this.#state.queue.length;this.#wait=.8;
+   if(!this.#task.result){
+    const current=this.#task;current.onReady=()=>{if(this.#task===current&&this.#state.phase==='plan')this.command('end-turn');};
+    return {ok:false,reason:'Calculando a resposta do bot…'};
+   }
+   this.#state=executePlan(this.#state,this.#task.result.actions);result=this.apply({t:'startReveal'});this.#revealTotal=this.#state.queue.length;this.#wait=.8;
   }else result={ok:false,reason:'Aguarde a revelação terminar.'};
   if(result.ok){this.changed();this.emit('command:applied',{type,payload});}else this.emit('command:rejected',{type,payload,...result});return result;
  }
  tick(delta){const s=this.#state;if(s.finished||s.phase==='plan'||s.awaitingAim?.side===0)return;
   this.#wait-=Math.max(0,delta);if(this.#wait>0)return;this.#wait=.85;let action;
-  if(s.awaitingAim){const targets=s.board.filter(c=>isAimable(s,c));action=targets.length?{t:'aim',targetUid:targets[Math.floor(this.#botRng()*targets.length)].uid}:{t:'skipAim'};}
+  if(s.awaitingAim)action=targetAction(s);
   else if(s.awaitingPlagueShowcase)action={t:'ackPlagueShowcase'};
   else action={t:s.phase==='revealed'?'nextRound':'step'};
-  const result=this.apply(action);if(!result.ok){this.emit('runtime:error',result);return;}this.changed();
+  const result=this.apply(action);if(result.ok&&this.#state.phase==="plan"&&!this.#state.finished)this.prepareBot();if(!result.ok){this.emit('runtime:error',result);return;}this.changed();
  }
 }

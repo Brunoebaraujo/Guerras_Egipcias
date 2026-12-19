@@ -39,7 +39,7 @@ export function legalPlacements(state, side) {
   const out = [];
   for (const h of hand) {
     const custo = custoDe(h);
-    if (custo > energy) continue;
+    if (custo > energy || state.round > (byKey[h.key].efeitos?.find(e => e.id === "restrictPlayUntilRound")?.value ?? Infinity)) continue;
     for (const lane of LANES) {
       if (viaCheia(board, side, lane)) continue;
       out.push({ hid: h.hid, lane, custo });

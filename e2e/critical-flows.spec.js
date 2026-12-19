@@ -44,8 +44,26 @@ for (const width of [390, 1280]) {
     await expect(link).toBeVisible();
     await link.click();
     await expect(page).toHaveURL(/\/vr\/$/);
-    await expect(page).toHaveTitle(/VR 2\.0\.0/);
+    await expect(page).toHaveTitle(/VR 2\.1\.0/);
     const response = await page.request.get(appPath + "vr/game-core/provenance.json");
     expect((await response.json()).cards).toBeGreaterThanOrEqual(81);
   });
 }
+
+test("duelo com busca em segundo plano conclui a primeira rodada",async({page})=>{
+  await openMainMenu(page);
+  await page.getByTitle("Jogar contra Bot").click();
+  await page.getByRole("button",{name:/Faraó/}).click();
+  await page.getByRole("button",{name:"Iniciar duelo"}).click();
+  await page.getByRole("button",{name:"Revelar",exact:true}).click();
+  await expect(page.getByText(/R 2$|^2\/6$/).first()).toBeVisible({timeout:18000});
+});
+test("laboratório processa uma dupla com lados alternados",async({page})=>{
+  await openMainMenu(page);
+  await page.getByTitle("Jogar contra Bot").click();
+  await page.getByRole("button",{name:"Simulação"}).click();
+  await page.getByLabel("Partidas",{exact:true}).selectOption("2");
+  await page.getByRole("button",{name:"Simular partidas"}).click();
+  await expect(page.getByText(/2 partidas ·/)).toBeVisible();
+  await expect(page.getByLabel("Etapa da partida")).toBeVisible();
+});

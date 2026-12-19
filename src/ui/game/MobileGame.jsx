@@ -287,6 +287,7 @@ function GameMobile(p) {
       <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 8px", borderBottom: "1px solid #292524", position: "sticky", top: 0, background: "#0c0a09", zIndex: 20, fontSize: 11 }}>
         <span style={{ fontWeight: 800, letterSpacing: 0.5, color: "#fde68a", fontSize: 13, whiteSpace: "nowrap" }}>𓂀</span>
         <span style={{ color: "#78716c" }}>R {g.round}</span>
+        {p.botInfo && <span style={{color:"#f5d88d",fontSize:10,maxWidth:"54%",lineHeight:1.25}}>{p.botInfo}</span>}
         <span style={{ marginLeft: "auto" }}>
           <b style={{ color: "#fcd34d" }}>A {wins[0]}</b> <span style={{ color: "#57534e" }}>×</span> <b style={{ color: "#7dd3fc" }}>{wins[1]} B</b>
         </span>

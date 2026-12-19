@@ -9,6 +9,18 @@ jogador, com servidor autoritativo.
 
 ---
 
+## Versão 2.1.0
+
+Em **Jogar contra Bot** escolha os dois decks e um nível de 1 a 8. O estilo muda a partir do nível 5. Em VR use o seletor antes de entrar ou o botão de nível à esquerda de Iniciar na mesa. Não há envio de jogadas a um serviço de IA. As ações são escolhidas antes do planejamento humano e aplicadas no fechamento.
+
+- Níveis 1–4 usam sorteio, energia, Poder e comparação das vias.
+- Nível 5 avalia habilidades, arquétipos e combinações. Nível 6 explora sequências com largura limitada e resolve as alternativas no motor.
+- Níveis 7 e 8 usam respectivamente até 3 e 9 cenários de resposta. Projetam também uma rodada futura em parte das amostras. As respostas são hipóteses geradas com decks de fábrica e as cartas já públicas. Não representam probabilidades calibradas.
+- A busca pesada usa um worker e um limite de tempo. Se não for possível carregar o worker, o nível 5 assume. A reprodução registra as ações efetivas, pois o tempo disponível pode variar por dispositivo.
+- **Simulação** usa um worker separado sem limite de tempo por decisão, listas de fábrica, sorteios reproduzíveis e alternância de assentos. Salve o JSON antes de sair. A amostra permite navegar pela partida e pelo placar. O laboratório é local e não requer conta.
+- Na raiz, execute `npm run arena -- 10080 5 5 duat21 arena.json` para reproduzir o torneio. Cada confronto usa os dois lados com a mesma semente. O relatório contém contagens de uso, Poder acumulado por rodada, pares em ordem de jogada, energia, ativações, movimentos, sobras de mão e amostras. Divida os totais pelo número de jogos do deck para obter médias.
+- Para comparar níveis sem favorecer o primeiro deck use `node scripts/ladder.mjs 8 5 56`. Cada cenário é repetido com as mesmas compras e os níveis invertidos. Em laboratório, a comparação de níveis com decks distintos também reflete a diferença entre os decks.
+
 ## Versão 2.0.0
 
 O menu abre o modo WebXR em [vr/](https://brunoebaraujo.github.io/Guerras_Egipcias/vr/).
