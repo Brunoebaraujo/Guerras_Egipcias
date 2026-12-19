@@ -1,3 +1,12 @@
+import { registrarLaminaOferenda } from "./cards/lamina-oferenda.js";
+import { registrarTechCards } from "./cards/tech-cards.js";
+import { registrarSekhem } from "./cards/sekhem.js";
+import { registrarLadraoDeKa } from "./cards/ladrao-de-ka.js";
+import { registrarSia } from "./cards/sia.js";
+import { registrarAmmitDevoradora } from "./cards/ammit-devoradora.js";
+import { registrarApep } from "./cards/apep.js";
+import { registrarIbis } from "./cards/ibis.js";
+
 /* ========================================================================== 
    Guerras Egípcias — Motor do jogo (puro, sem React).
    Tudo aqui opera sobre o objeto de estado `s` (plain object clonável) e
@@ -6,7 +15,7 @@
 
 import { defaultRng, shuffleWithRng } from "./rng.js";
 import { collectEvent, emitEvent, registerEventHandler } from "./events.js";
-import { LANE_CAP, LANES } from "./rules.js";
+import { LANE_CAP, LANES, RULES } from "./rules.js";
 
 export const GLYPH = {
   buff: "☀", debuff: "☾", sacrificio: "☥", reset: "⚖", silencio: "⊘",
@@ -435,23 +444,36 @@ const NOME_CURTO = {
 };
 for (const c of [...CARDS, ...PRAGAS, ...TOKENS]) c.nomeCurto = NOME_CURTO[c.key] || c.nome;
 
+registrarLaminaOferenda(CARDS, byKey);
+registrarTechCards(CARDS, byKey);
+registrarSekhem(CARDS, byKey);
+registrarLadraoDeKa(CARDS, byKey);
+registrarSia(CARDS, byKey);
+registrarAmmitDevoradora(CARDS, TOKENS, byKey);
+registrarApep(CARDS, byKey);
+registrarIbis(CARDS, byKey);
+
 /* --------------------------- ASSINATURA DA COLEÇÃO -------------------------
    No multiplayer o servidor roda ESTE MESMO arquivo, mas o deploy dele é
    separado do deploy do site. Se um dos dois ficar para trás, o app manda uma
    carta que o servidor não conhece e a partida quebra — antes, quebrava calada.
    CONTENT_SIG é um resumo (hash FNV-1a) de toda a coleção: muda se uma carta
-   entra, sai ou tem custo/poder alterado. Cliente e servidor trocam a
+   entra, sai ou tem regras alteradas. Cliente e servidor trocam a
    assinatura no aperto de mão; se diferirem, o app avisa em vez de travar. */
 export const CARD_KEYS = [...CARDS, ...PRAGAS, ...TOKENS].map((c) => c.key).sort();
-export const CONTENT_SIG = (() => {
-  const txt = [...CARDS, ...PRAGAS, ...TOKENS]
-    .map((c) => `${c.key}:${c.custo}:${c.poder}`)
-    .sort()
-    .join("|");
+// Aumentar esta revisão quando a lógica de resolução mudar sem alteração de dados.
+export const RULESET_VERSION = 1;
+export function collectionSignature(cards, revision = RULESET_VERSION) {
+  const txt = JSON.stringify([revision, RULES, MAO_MAX, cards.map((card) => {
+    const rules = { ...card };
+    for (const field of ["nome", "nomeCurto", "lore", "texto", "arte", "arteFoco"]) delete rules[field];
+    return JSON.stringify(rules);
+  }).sort()]);
   let h = 0x811c9dc5;
   for (let i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(16).padStart(8, "0");
-})();
+}
+export const CONTENT_SIG = collectionSignature([...CARDS, ...PRAGAS, ...TOKENS]);
 
 // Custo efetivo de uma INSTÂNCIA (item de mão ou carta de tabuleiro): o custo
 // impresso mais os agravos gravados nela (Praga dos Piolhos, Chuva de Granizo).

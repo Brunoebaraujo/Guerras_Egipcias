@@ -1,20 +1,24 @@
 {
   "name": "guerras-egipcias",
   "private": true,
-  "version": "0.3.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "vitest run && npm run test:vr",
     "test:server": "node server/match.integration.test.mjs",
     "test:e2e": "playwright test",
     "smoke:deploy": "node scripts/smoke-deploy.mjs",
     "lint": "eslint .",
     "typecheck": "tsc -p jsconfig.json",
     "assets:resolucoes": "node scripts/gerar-resolucoes.mjs",
-    "assets:conferir": "node scripts/gerar-resolucoes.mjs --conferir"
+    "assets:conferir": "node scripts/gerar-resolucoes.mjs --conferir",
+    "vr:sync": "node vr-webxr/scripts/sync-core.mjs",
+    "predev": "npm run vr:sync",
+    "prebuild": "npm run assets:conferir && npm run vr:sync",
+    "test:vr": "npm run vr:sync && node --test vr-webxr/tests/*.test.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

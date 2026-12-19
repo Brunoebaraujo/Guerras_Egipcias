@@ -3,7 +3,7 @@ export const CLIENT_MESSAGE_TYPES = Object.freeze([
   "deckReady", "act", "ready", "aim", "skipAim",
 ]);
 
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 
 export const SERVER_MESSAGE_TYPES = Object.freeze([
   "welcome", "rooms", "roomCreated", "matchReady", "gameState",

@@ -1,6 +1,6 @@
 import { getEffect, registerEffect, resolveEffectPhase, listEffects, temEfeitoDeFase } from "./registry.js";
 import {
-  aplicarBencao, byKey, CARDS, TOKENS, descarregarPendentes, pushLog,
+  aplicarBencao, byKey, descarregarPendentes, pushLog,
   resolveAnubis, resolveArmadura, resolveAssassino, resolveConselheiro,
   resolveDestroyAllOfTypeInLane, resolveDestroyOwnLane, resolveDestroyAllOwnLanes, resolveEscriba,
   resolveHeka, resolveInvocar, resolveKhnum, resolveMacaco, resolveSemerj,
@@ -8,27 +8,6 @@ import {
   resolveCabraDoNilo, resolveApis, resolveMosca, resolveServoDoMel, resolvePurificacao, resolveBlessAllCostOne,
   devolverCartaParaMao,
 } from "../engine.js";
-import { registrarLaminaOferenda } from "../cards/lamina-oferenda.js";
-import { registrarTechCards } from "../cards/tech-cards.js";
-import { registrarSekhem } from "../cards/sekhem.js";
-import { registrarLadraoDeKa } from "../cards/ladrao-de-ka.js";
-import { registrarSia } from "../cards/sia.js";
-import { registrarAmmitDevoradora } from "../cards/ammit-devoradora.js";
-import { registrarApep } from "../cards/apep.js";
-import { registrarIbis } from "../cards/ibis.js";
-
-/* O catálogo histórico ainda vive em engine.js. Cartas novas podem ser
-   registradas por módulo sem ampliar aquele arquivo monolítico; como este
-   registry é carregado pelo match e pelo validador de coleção, CARDS e byKey
-   recebem a definição antes de qualquer partida ou validação. */
-registrarLaminaOferenda(CARDS, byKey);
-registrarTechCards(CARDS, byKey);
-registrarSekhem(CARDS, byKey);
-registrarLadraoDeKa(CARDS, byKey);
-registrarSia(CARDS, byKey);
-registrarAmmitDevoradora(CARDS, TOKENS, byKey);
-registrarApep(CARDS, byKey);
-registrarIbis(CARDS, byKey);
 
 registerEffect("buffRandomAlly", {
   phase: "enter", priority: 100,

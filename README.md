@@ -9,6 +9,17 @@ jogador, com servidor autoritativo.
 
 ---
 
+## Versão 2.0.0
+
+O menu abre o modo WebXR em [vr/](https://brunoebaraujo.github.io/Guerras_Egipcias/vr/).
+Os oito decks de fábrica ficam em `src/domain/presets.js`. As edições pessoais do navegador permanecem locais.
+O comando `npm run build` confere artes e gera o mesmo motor para VR, desktop e celular.
+A preparação também roda em `npm run dev` e `npm run test:vr`. Após edições no motor durante o desenvolvimento, execute `npm run vr:sync` e recarregue o VR.
+O VR permite uma partida local contra o bot. O multiplayer web exige a atualização conjunta do servidor e cliente para o protocolo 3.
+Quando mudar a lógica de resolução sem mudar os parâmetros das cartas, incremente RULESET_VERSION no motor.
+A sala mantém um registro privado e temporário das ações aceitas, limitado a 2048 entradas. Registros truncados não permitem reprodução. Nenhum histórico de partidas é publicado ou salvo em banco.
+Para reverter, restaure a mesma revisão no servidor e no site. Revisões anteriores à integração podem não conter a pasta VR.
+
 ## Rodar localmente
 
 ```bash

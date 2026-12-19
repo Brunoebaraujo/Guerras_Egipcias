@@ -74,7 +74,7 @@ async function main() {
   await Promise.all([A.waitOpen(), B.waitOpen()]);
 
   // lobby: A cria, B entra
-  A.send({ t: "hello", name: "Alice", protocolVersion: PROTOCOL_VERSION }); B.send({ t: "hello", name: "Bob", protocolVersion: PROTOCOL_VERSION });
+  A.send({ t: "hello", sig: CONTENT_SIG, name: "Alice", protocolVersion: PROTOCOL_VERSION }); B.send({ t: "hello", sig: CONTENT_SIG, name: "Bob", protocolVersion: PROTOCOL_VERSION });
   A.send({ t: "createRoom" });
   await A.waitFor((m) => m.t === "roomCreated");
   const roomId = A.msgs.find((m) => m.t === "roomCreated").roomId;
@@ -171,13 +171,18 @@ async function main() {
   check(typeof health.version === "string" && health.version.length > 0, "health identifica a versão implantada");
   const legacy = mkClient("Legacy");
   await legacy.waitOpen();
-  legacy.send({ t: "hello", name: "Legacy", protocolVersion: PROTOCOL_VERSION - 1 });
+  legacy.send({ t: "hello", sig: CONTENT_SIG, name: "Legacy", protocolVersion: PROTOCOL_VERSION - 1 });
   const incompatible = await legacy.waitFor((m) => m.t === "error" && m.code === "PROTOCOL_MISMATCH");
   check(!!incompatible, "servidor bloqueia protocolo incompatível com código explícito");
   legacy.ws.close();
+  const stale = mkClient("Stale");
+  await stale.waitOpen();
+  stale.send({ t: "hello", sig: "stale", protocolVersion: PROTOCOL_VERSION });
+  check(!!await stale.waitFor(m => m.code === "CONTENT_MISMATCH"), "coleção desatualizada recusada antes da sala");
+  stale.ws.close();
   const C = mkClient("Carol"), D = mkClient("Dan");
   await Promise.all([C.waitOpen(), D.waitOpen()]);
-  C.send({ t: "hello", name: "Carol", protocolVersion: PROTOCOL_VERSION }); D.send({ t: "hello", name: "Dan", protocolVersion: PROTOCOL_VERSION });
+  C.send({ t: "hello", sig: CONTENT_SIG, name: "Carol", protocolVersion: PROTOCOL_VERSION }); D.send({ t: "hello", sig: CONTENT_SIG, name: "Dan", protocolVersion: PROTOCOL_VERSION });
   C.send({ t: "createRoom" });
   const rc = await C.waitFor((m) => m.t === "roomCreated");
   D.send({ t: "joinRoom", roomId: rc.roomId });
@@ -226,7 +231,7 @@ async function main() {
   await D.waitState((m) => m.oppConnected === false);
   const C2 = mkClient("Carol-reconectada");
   await C2.waitOpen();
-  C2.send({ t: "hello", name: "Carol", protocolVersion: PROTOCOL_VERSION, resumeToken: sessionC });
+  C2.send({ t: "hello", sig: CONTENT_SIG, name: "Carol", protocolVersion: PROTOCOL_VERSION, resumeToken: sessionC });
   const resumed = await C2.waitFor((m) => m.t === "session" && m.resumed === true);
   await C2.waitState((m) => m.state.round === roundBeforeReconnect);
   check(!!resumed, "sessão é retomada dentro da janela de tolerância");
@@ -245,8 +250,8 @@ async function main() {
   {
     const E = mkClient("Eva"), F = mkClient("Fabio");
     await Promise.all([E.waitOpen(), F.waitOpen()]);
-    E.send({ t: "hello", name: "Eva", protocolVersion: PROTOCOL_VERSION });
-    F.send({ t: "hello", name: "Fabio", protocolVersion: PROTOCOL_VERSION });
+    E.send({ t: "hello", sig: CONTENT_SIG, name: "Eva", protocolVersion: PROTOCOL_VERSION });
+    F.send({ t: "hello", sig: CONTENT_SIG, name: "Fabio", protocolVersion: PROTOCOL_VERSION });
     E.send({ t: "createRoom" });
     await E.waitFor((m) => m.t === "roomCreated");
     const sala = E.msgs.find((m) => m.t === "roomCreated").roomId;
