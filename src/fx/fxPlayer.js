@@ -1,4 +1,4 @@
-import {schedule} from "./cues.js";
+import {schedule} from "../match/cues.js";
 import {loadArt,paint} from "./spectacle.js";
 const storageKey="ge.duat.settings.v1";
 let audio,art;

@@ -1,7 +1,7 @@
 import React,{useLayoutEffect,useEffect,useRef,useState} from "react";
 import {byKey} from "../../domain/engine.js";
 import {frame,cues,durations} from "../../match/cues.js";
-import {play,settings,configure,unlock} from "../../match/fxPlayer.js";
+import {play,settings,configure,unlock} from "../../fx/fxPlayer.js";
 import "./spectacle.css";
 
 const base=import.meta.env.BASE_URL;

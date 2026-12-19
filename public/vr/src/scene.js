@@ -1,5 +1,5 @@
 import {cues} from '../game-core/src/match/cues.js';
-import {play,unlock} from '../game-core/src/match/fxPlayer.js';
+import {play,unlock} from '../game-core/src/fx/fxPlayer.js';
 import * as THREE from '../vendor/three.module.min.js';
 import {createCardView,createInspection,createMatchPanel,createOpponentProjection} from './cards.js?v=2.3.0';
 const GOLD=0xc39b55, INK=0x17222a, CYAN=0x53dff2;

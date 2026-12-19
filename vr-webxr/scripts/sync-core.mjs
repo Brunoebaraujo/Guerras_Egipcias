@@ -33,6 +33,7 @@ async function copy(dir) {
 }
 await copy("src/domain");
 await copy("src/match");
+await copy("src/fx");
 await mkdir(resolve(vr, "card-art"), { recursive: true });
 for (const card of [...CARDS, ...PRAGAS, ...TOKENS]) {
   const name = (card.arte || card.key) + ".webp";
