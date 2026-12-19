@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
 
-export default function MainMenu({ onSolo, onMultiplayer, onDecks, onBot }) {
+export default function MainMenu({ showMenu, onEnter, onSolo, onMultiplayer, onDecks, onBot }) {
   const base = import.meta.env.BASE_URL;
-  const [showMenu, setShowMenu] = useState(false);
 
   // Largura da tela decide qual arte usar. 820px é a mesma fronteira do App.
   const [w, setW] = useState(typeof window !== "undefined" ? window.innerWidth : 1024);
@@ -49,7 +48,7 @@ export default function MainMenu({ onSolo, onMultiplayer, onDecks, onBot }) {
         overflow: "hidden",
       }}>
         <button
-          onClick={() => setShowMenu(true)}
+          onClick={onEnter}
           style={{
             padding: "10px 24px",
             fontSize: 18,

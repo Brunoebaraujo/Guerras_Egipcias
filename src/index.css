@@ -7,10 +7,15 @@
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --viewport-height: 100vh;
-  --game-height: calc(var(--viewport-height) - var(--safe-top) - var(--safe-bottom));
+  --content-top: var(--safe-top);
+  --game-height: calc(var(--viewport-height) - var(--content-top) - var(--safe-bottom));
 }
 @supports (height: 100dvh) {
   :root { --viewport-height: 100dvh; }
+}
+:root[data-installed-portrait] {
+  /* Keep the first touch target below the translucent status bar fade. */
+  --content-top: calc(var(--safe-top) + min(20px, var(--safe-top)));
 }
 html, body {
   height: 100%;
@@ -21,7 +26,7 @@ html, body {
 /* Keep sticky bars inside the usable screen, including standalone iOS. */
 #root {
   position: fixed;
-  inset: var(--safe-top) var(--safe-right) auto var(--safe-left);
+  inset: var(--content-top) var(--safe-right) auto var(--safe-left);
   height: var(--game-height);
   overflow: auto;
   overscroll-behavior: none;

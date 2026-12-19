@@ -82,3 +82,7 @@
 .ge-field>div>img{width:100%!important}
 .ge-mobile .ge-read{position:sticky;bottom:57px;z-index:19}
 @media(max-height:580px){.ge-field{min-height:340px!important}}
+
+.ge-menu-trigger,.ge-actions>button{min-height:44px;padding:0 12px;font-size:14px;font-weight:700;background:#132838;color:#ffe3a0;border:1px solid #936f37;border-radius:9px;white-space:nowrap}
+.ge-actions>button{width:100%;margin-top:6px}
+.ge-actions{font-size:15px}
