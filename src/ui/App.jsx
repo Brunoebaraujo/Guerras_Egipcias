@@ -1,3 +1,4 @@
+import {Effects,useSpectacle} from "./game/Spectacle.jsx";
 import { Chronicle, LaneReadout } from "./game/Chronicle.jsx";
 import { DeckTools } from "./decks/DeckTools.jsx";
 import React, { useState, useRef, useEffect } from "react";
@@ -149,6 +150,7 @@ export default function App() {
   const flashRef = useRef(null);
 
   // Interface: "auto" segue a largura da tela; o usuário pode forçar uma delas.
+  const fxWait=useSpectacle(g,screen==="game",fast);
   const vw = useViewport();
   const [forceView, setForceView] = useState("auto");   // "auto" | "mobile" | "desktop"
   const isMobile = forceView === "auto" ? vw < 960 : forceView === "mobile";
@@ -166,7 +168,7 @@ export default function App() {
     if (aim || showcase) return;   // mira pendente ou Praga em exibição: a revelação espera
     /* A revelação se conduz sozinha: um passo por vez até a fila esvaziar. */
     if (g.phase === "revealing") {
-      const t = setTimeout(() => dispatch({ t: "step" }), esperaRevelacao());
+      const t = setTimeout(() => dispatch({ t: "step" }), Math.max(esperaRevelacao(),fxWait.current));
       return () => clearTimeout(t);
     }
     /* ...e emenda na rodada seguinte. O botão de avançar não pedia decisão
@@ -743,12 +745,13 @@ export default function App() {
 
         {/* ============ COLUNA ESQUERDA: painel de controle ============ */}
         <aside className="ge-rail">
+          <Effects/>
 
           {/* 1. Cabeçalho + controles */}
           <div className="rounded-lg border border-stone-700 p-3" style={{ backgroundColor: "#1c1a17", flex: "0 0 auto" }}>
             <div className="mb-2">
               <h1 className="text-xl font-bold tracking-widest text-amber-200">
-                𓂀 Guerras Egípcias <span className="text-stone-500 text-sm font-normal tracking-normal">· 2.2</span>
+                𓂀 Guerras Egípcias <span className="text-stone-500 text-sm font-normal tracking-normal">· 2.3</span>
               </h1>
               <p className="text-xs text-stone-400">O lado com prioridade revela primeiro.</p>
             </div>

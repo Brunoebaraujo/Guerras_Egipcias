@@ -55,7 +55,7 @@ function Lab(){
   function download(){
     const link=document.createElement("a");
     link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:"application/json"}));
-    link.download="guerras-2.2.0-"+report.count+".json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+    link.download="guerras-2.3.0-"+report.count+".json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
   }
   return <>
     <fieldset disabled={running} className="ge-grid">
@@ -96,7 +96,7 @@ export function BotSetup({back,start,presets,custom}){
   const [explain,E]=useState(false);
   const lists=Object.keys(presets).map(k=>[k,k]);
   return <main className="ge-bots"><article>
-    <header><button onClick={back}>‹ Menu</button><small>GUERRAS EGÍPCIAS　/　2.2.0</small></header>
+    <header><button onClick={back}>‹ Menu</button><small>GUERRAS EGÍPCIAS　/　2.3.0</small></header>
     <h1>{lab?"Laboratório":"Duelo contra o bot"}</h1>
     <div className="ge-tabs">{["Partida","Simulação"].map((n,i)=><button key={n} aria-pressed={lab===!!i} onClick={()=>tab(!!i)}>{n}</button>)}</div>
     {lab?<Lab/>:<>

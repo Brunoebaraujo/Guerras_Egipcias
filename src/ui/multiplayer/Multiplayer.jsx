@@ -1,3 +1,4 @@
+import {Effects,useSpectacle} from "../game/Spectacle.jsx";
 import { Chronicle, LaneReadout } from "../game/Chronicle.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { CARD_KEYS, CONTENT_SIG, SIDE_NAME, byKey, cartaTemEfeito, ctxOf, custoDe, decomporPartes, laneWins, power } from "../../engine.js";
@@ -13,6 +14,7 @@ import { resultLabel } from "../matchPresentation.js";
 const LOBBY_SERVER_DEFAULT = "wss://guerras-egipcias-server.onrender.com";
 function OnlineGame({ send, data, note, onLeave }) {
   const { seat, state: g, ready: readyArr = [false, false], oppConnected } = data;
+  useSpectacle(g,true,false,seat);
   const [sel, setSel] = useState(null);
   const [moving, setMoving] = useState(null);
   const [zoom, setZoom] = useState(null);
@@ -145,6 +147,7 @@ function OnlineGame({ send, data, note, onLeave }) {
 
         {/* ============ COLUNA ESQUERDA: painel de controle ============ */}
         <aside className="ge-rail">
+          <Effects/>
           <div className="rounded-lg border border-stone-700 p-3" style={{ backgroundColor: "#1c1a17", flex: "0 0 auto" }}>
             <div className="mb-2">
               <h1 className="text-xl font-bold tracking-widest text-amber-200">
