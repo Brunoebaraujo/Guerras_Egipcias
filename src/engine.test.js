@@ -36,6 +36,11 @@ describe("power()", () => {
     expect(power(amon, ctxOf(s))).toBe(5);            // não buffa a si mesmo
   });
 
+  it("Montu custa quatro e mantém a aura de dois", () => {
+    expect(byKey.montu.custo).toBe(4);
+    expect(byKey.montu.efeitos[0].value).toBe(2);
+  });
+
   it("Montu dá +2 apenas a Guerreiros do dono", () => {
     const s = mkState([mk("montu"), mk("carruagem"), mk("hathor")]);
     expect(power(s.board[1], ctxOf(s))).toBe(9);      // 7 + 2

@@ -91,7 +91,7 @@ export const CARDS = [
     trigger: "continuo", efeitos: [{ id: "blockEnemyEntryInLane" }], arte: "selo",
     lore: "Gravado por sacerdotes que temiam as palavras de poder, o selo impõe um silêncio absoluto: onde é aposto, nenhum encantamento desperta e nenhum nome divino ecoa. Os feitiços inimigos morrem na garganta, calados antes de nascer.",
     texto: "Contínuo: cartas inimigas que revelarem nesta via não disparam Ao Entrar." },
-  { key: "montu", nome: "Montu", tipo: "Divindade", custo: 3, poder: 1, arch: "buff",
+  { key: "montu", nome: "Montu", tipo: "Divindade", custo: 4, poder: 1, arch: "buff",
     trigger: "continuo", efeitos: [{ id: "anthemType", type: "Guerreiro", value: 2 }], arte: "montu", arteFoco: "center 0%",
     lore: "Deus-falcão da guerra de Tebas, Montu ardia no coração dos exércitos. Do faraó que se lançava valente à batalha, os egípcios diziam: combate como um Montu. Onde sua fúria pousava, guerreiros comuns lutavam como leões.",
     texto: "Contínuo: seus Guerreiros ganham +2 de Poder." },
@@ -277,7 +277,7 @@ export const CARDS = [
     set: "pragas", abertura: true, outorga: "pragas",
     arte: "moises", arteFoco: "center 20%",
     lore: "Criado na corte que depois desafiaria, recebeu antes um nome egípcio — mose, \"filho\" — do que uma missão. Diante do faraó não apresentou exército algum: apresentou o Nilo, virado contra o Egito.",
-    texto: "Começa na mão. A 1ª Praga diferente que resolver enquanto ele estiver em campo dá +1 de Poder; cada Praga diferente seguinte dobra seu Poder atual. Escolhê-lo adiciona as 10 Pragas ao seu deck." },
+    texto: "Começa na mão e adiciona 10 Pragas ao deck. A primeira Praga que presenciar dá +1 de Poder e compra uma carta que não seja Praga. Cada nova Praga diferente dobra seu Poder. Se for zero ou negativo, recupera para 1 antes de dobrar." },
 ];
 
 /* ======================= SET DAS PRAGAS — cartas outorgadas ==================
@@ -1136,8 +1136,7 @@ export function descarregarPendentes(s, card, rng = defaultRng) {
 // O registro vive no objeto da carta (`pragasVistas`), então qualquer
 // ressurreição futura preserva Poder e Sinais sem precisar de um cemitério.
 //
-// Dobrar um Poder NEGATIVO piora a carta — é fiel a "dobra o Poder atual", e faz
-// de debuffar Moisés uma resposta legítima ao arquétipo.
+// A recuperação é uma bênção e respeita as restrições de Poder da via.
 export function registrarPraga(s, pragaKey) {
   const nome = byKey[pragaKey].nome;
   const sinais = [];
@@ -1149,11 +1148,13 @@ export function registrarPraga(s, pragaKey) {
     }
     m.pragasVistas.push(pragaKey);
     const antes = power(m, ctxOf(s));
-    const ganho = m.pragasVistas.length === 1 ? 1 : antes;   // 1º Sinal: +1. Depois: dobra.
+    const primeiro = m.pragasVistas.length === 1;
+    if (!primeiro && antes <= 0) aplicarBencao(s, m, 1 - antes, "Recuperação de Moisés");
+    const ganho = primeiro ? 1 : power(m, ctxOf(s));
     if (ganho !== 0) aplicarBencao(s, m, ganho, `Sinal: ${nome}`);
     const depois = power(m, ctxOf(s));
     pushLog(s, `\u2727 Moisés presenciou ${nome} (${m.pragasVistas.length}\u00ba Sinal): Poder ${antes} \u2192 ${depois}.`);
-    sinais.push({ uid: m.uid, antes, depois });
+    sinais.push({ uid: m.uid, antes, depois, primeiro, owner: m.owner });
   }
   return sinais;
 }

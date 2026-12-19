@@ -9,6 +9,12 @@ jogador, com servidor autoritativo.
 
 ---
 
+## Versão 2.1.1
+
+- Montu custa 4 de energia e mantém +2 para os Guerreiros.
+- No primeiro Sinal, Moisés ganha +1 e compra a primeira carta que não seja Praga. Se só houver uma vaga, essa compra tem prioridade sobre a corrente.
+- Nos Sinais seguintes, se o Poder estiver em zero ou abaixo, Moisés recupera para 1 antes de dobrar. O efeito de Maat continua valendo.
+
 ## Versão 2.1.0
 
 Em **Jogar contra Bot** escolha os dois decks e um nível de 1 a 8. O estilo muda a partir do nível 5. Em VR use o seletor antes de entrar ou o botão de nível à esquerda de Iniciar na mesa. Não há envio de jogadas a um serviço de IA. As ações são escolhidas antes do planejamento humano e aplicadas no fechamento.
