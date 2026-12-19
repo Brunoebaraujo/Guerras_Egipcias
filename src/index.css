@@ -6,16 +6,19 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
-  --viewport-height: 100vh;
+  --layout-height: 100vh;
+  --viewport-height: min(var(--layout-height), var(--visible-height, 100vh));
   --content-top: var(--safe-top);
   --game-height: calc(var(--viewport-height) - var(--content-top) - var(--safe-bottom));
 }
 @supports (height: 100dvh) {
-  :root { --viewport-height: 100dvh; }
+  :root { --layout-height: 100dvh; }
 }
 :root[data-installed-portrait] {
   /* Keep the first touch target below the translucent status bar fade. */
   --content-top: calc(var(--safe-top) + min(20px, var(--safe-top)));
+  /* Respect both limits without subtracting the home indicator twice. */
+  --game-height: calc(min(var(--viewport-height), var(--screen-height) - var(--safe-bottom)) - var(--content-top));
 }
 html, body {
   height: 100%;
