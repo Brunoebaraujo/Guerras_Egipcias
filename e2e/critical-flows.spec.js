@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
+const release = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 const appPath = "/Guerras_Egipcias/";
 
 async function openMainMenu(page) {
@@ -44,7 +46,7 @@ for (const width of [390, 1280]) {
     await expect(link).toBeVisible();
     await link.click();
     await expect(page).toHaveURL(/\/vr\/$/);
-    await expect(page).toHaveTitle(/VR 2\.1\.0/);
+    await expect(page).toHaveTitle("Guerras Egípcias • VR " + release);
     const response = await page.request.get(appPath + "vr/game-core/provenance.json");
     expect((await response.json()).cards).toBeGreaterThanOrEqual(81);
   });
