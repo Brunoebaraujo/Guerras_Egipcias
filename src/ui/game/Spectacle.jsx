@@ -72,7 +72,7 @@ function demo(kind){
   const first={kind,from:a,targets:[]};
   switch(kind){
     case "heka":return [{...first,demo:true,targets:[d]}];
-    case "hathor":return [{...first,targets:[b]}];
+    case "hathor":return [{...first,demo:true,targets:[d]}];
     case "sobek":return [{...first,targets:[pt(177,194),pt(363,194)]}];
     case "mumia":return [{...first,targets:[d],sprite:kind}];
     case "bennu":return [{...first,ash:true},{...first,targets:[v]}];
@@ -93,6 +93,7 @@ function Stage({kind,replay}){
     return ()=>{active=false;player.cancel();};
   },[kind,replay]);
   const list=demo(kind);
+  if(kind==="hathor")return <div className="fx-stage fx-ka" style={{aspectRatio:"720/820"}}><img alt="Hathor" src={base+"cartas/256/hathor.webp"}/><canvas width="720" height="820" ref={ref} aria-label="Hathor abençoa o Arqueiro Núbio"/></div>;
   if(kind==="heka")return <div className="fx-stage fx-ka"><img alt="Heka" src={base+"cartas/256/heka.webp"}/><canvas width="800" height="670" ref={ref} aria-label="Heka abençoa o Arqueiro Núbio"/></div>;
   const cards=[[settled && ["mumia","bennu"].includes(kind)?list.at(-1).targets[0]:a,kind]];
   if(kind==="set")for(const e of list)cards.push([settled?e.targets[0]:e.from,e.sprite]);

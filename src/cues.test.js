@@ -82,3 +82,22 @@ test("Heka guarda a orbe até a transferência, inclusive na visão online",()=>
     expect(cues(next,next)).toEqual([]);
   }
 });
+
+test("Hathor percorre apenas aliados da via e termina no alvo sorteado",()=>{
+  const g=setup(["servo","mumia","arqueiro","servo","servo","hathor"]);
+  g.board[3].owner=1;g.board[4].lane=0;
+  const next=step(g),list=cues(snap(g),snap(next));
+  const [event]=list;
+  expect(event.kind).toBe("hathor");
+  expect(event.targets[0].x).toBe(next.effect.uid);
+  expect([...event.via,...event.targets].map(p=>p.x).sort()).toEqual([1,2,3]);
+  expect(schedule(list).length).toBe(2400);
+  expect(schedule(list,"quick").length).toBe(800);
+  expect(schedule(list,"normal",760).length).toBe(760);
+});
+test("Hathor sem aliado não atrasa o jogo e com um aliado vai direto a ele",()=>{
+  const solo=setup(["hathor"]),pair=setup(["servo","hathor"]);
+  expect(cues(snap(solo),snap(step(solo)))).toEqual([]);
+  const [e]=cues(snap(pair),snap(step(pair)));
+  expect(e.via).toEqual([]);expect(e.targets[0].x).toBe(1);
+});

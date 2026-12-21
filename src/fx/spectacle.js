@@ -1,8 +1,9 @@
+import {paintHathor} from "./hathor.js";
 import {paintHeka} from "./heka.js";
 // All geometry is expressed in card widths, including on the XR table.
 const tau=2*Math.PI, clamp=x=>Math.min(1,Math.max(0,x));
 const palette={
-  heka:"#ffbf32", hathor:"#46ffe6", sobek:"#32e7ca", mumia:"#ffdda0",
+  heka:"#ffbf32", hathor:"#ff67bc", sobek:"#32e7ca", mumia:"#ffdda0",
   bennu:"#ff8031", set:"#ff5728", maat:"#e1faff", sekhmet:"#ff6024", isfet:"#b347ff"
 };
 export function loadArt(base){
@@ -25,6 +26,7 @@ export function loadArt(base){
 
 export function paint(c,e,t,image,reduced=false){
   if(t<0||t>=1)return;
+  if(e.kind==="hathor" && (!reduced || e.demo))return paintHathor(c,e,t,image,reduced);
   if(e.kind==="heka" && (!reduced || e.demo || e.waiting))return paintHeka(c,e,t,image,reduced);
   const {kind:k,from:f,targets}=e,w=f.w,color=palette[k],pi=Math.PI;
   const p=clamp(t*1.4), wave=Math.sin(t*pi);
@@ -108,13 +110,6 @@ export function paint(c,e,t,image,reduced=false){
       dust(1.7-1.3*t,44);
       if(t>.64)label(String(e.value),.1);
     });
-  }
-  if(k==="hathor"){
-    at(f,()=>ring(.4*wave));
-    for(const a of targets){
-      for(let i=-1;i<=1;i++)trail(f,a,clamp(t*1.56-.1*(i+1)),i*.54,()=>glow(.19));
-      if(t>.7)at(a,()=>{glow(.46,"#ffbf24");ring(.25,"#fff9bb");label("+3",-.33);});
-    }
   }
   if(k==="mumia"||k==="set"){
     const a=targets[0],m=k==="mumia",q=clamp((t-.1)*1.36);

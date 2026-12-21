@@ -2,7 +2,7 @@
 // Positions come from the current layout (DOM or XR table), never the RNG.
 import { byKey, custoDe, ctxOf, power, onEnterBlocked } from "../domain/engine.js";
 
-export const durations = { heka:2250, hathor:450, sobek:800, mumia:800, bennu:850, set:700, maat:600, sekhmet:900, isfet:1200 };
+export const durations = { heka:2250, hathor:2400, sobek:800, mumia:800, bennu:850, set:700, maat:600, sekhmet:900, isfet:1200 };
 export function frame(g, locate, handPoint) {
   const board = g.board.filter(c=>c.revealed);
   const ctx = ctxOf(g);
@@ -55,7 +55,11 @@ export function cues(before, now) {
     }
     if(!source.blocked) {
       if(key==="heka")add(key,source,[],{uid:source.uid});
-      if(key==="hathor")add(key,source,hit?.kind==="buff" && hit.uid!==source.uid ? [now.cards.find(c=>c.uid===hit.uid)?.point] : []);
+      if(key==="hathor" && hit?.kind==="buff"){
+        const allies=now.cards.filter(c=>c.owner===owner && c.lane===lane && c.uid!==source.uid && !c.dead && c.point);
+        const target=allies.find(c=>c.uid===hit.uid);
+        if(target)add(key,source,[target.point],{via:allies.filter(c=>c!==target).map(c=>c.point)});
+      }
       if(key==="sobek" || key==="isfet" || key==="sekhmet"){
         const guards = key==="sekhmet" ? now.cards.filter(c=>!c.dead && c.cost===1 && old(c.uid) && now.cards.some(a=>a.key==="escudo-anubis" && a.owner===c.owner && !a.dead)).map(c=>c.point).filter(Boolean) : [];
         add(key,source,died.map(c=>old(c.uid).point),{guards,owner,value:source.power});
@@ -84,7 +88,7 @@ export function schedule(list,mode="normal",budget=Infinity) {
   let offset=0,end=0;
   const events=list.map(e=>{
     const start=offset + (e.kind==="mumia" || e.ash ? Math.max(0,(end-offset)*.42):0);
-    const ms=(e.demo?6100:e.transfer?2500:durations[e.kind])*ratio;
+    const ms=e.kind==="hathor" ? (mode==="quick"?800:durations.hathor) : (e.demo?6100:e.transfer?2500:durations[e.kind])*ratio;
     end=Math.max(end,start+ms);
     if(e.transfer || (e.kind==="bennu" && !e.ash))offset=end*.8;
     if(e.demoFirst)offset=end;

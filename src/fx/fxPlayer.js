@@ -19,16 +19,36 @@ export function unlock(){
     if(audio.state==="suspended")audio.resume().catch(()=>{});
   }catch{/* audio unavailable */}
 }
+function sistrum(ac,volume,ms){
+ const t0=ac.currentTime,scale=ms/2400;
+ const out=ac.createGain();out.gain.value=volume;out.connect(ac.destination);
+ const phrase=[[.02,440],[.22,660],[.43,880],[.79,1108.73],[1.21,740],[1.65,880],[1.84,1108.73]];
+ for(const [when,f] of phrase){
+ const t=t0+when*scale;
+ for(const [n,level,decay] of [[1,.082,1.45],[2.003,.032,.72],[3.93,.014,.23],[5.17,.008,.15]]){
+ const osc=ac.createOscillator(),g=ac.createGain();osc.frequency.value=f*n;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.007);g.gain.exponentialRampToValueAtTime(.0001,t+decay*.54*scale);
+ osc.connect(g).connect(out);osc.start(t);osc.stop(t+decay*.54*scale+.02)
+ }
+ 
+ const buf=ac.createBuffer(1,Math.floor(ac.sampleRate*.175),ac.sampleRate),samples=buf.getChannelData(0);
+ for(let i=0;i<samples.length;i++)samples[i]=(Math.sin(i*i*1.73))*Math.exp(-i/samples.length*5);
+ const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),env=ac.createGain();src.buffer=buf;
+ filter.type='bandpass';filter.frequency.value=5750;filter.Q.value=1.8;env.gain.value=.085;src.connect(filter).connect(env).connect(out);src.start(t+.028)
+ }
+ return ()=>out.disconnect();
+}
 const notes={
-  heka:[659,988,1318], hathor:[1175,1760,2349], sobek:[145,54],
+  heka:[659,988,1318], sobek:[145,54],
   mumia:[230,460], bennu:[392,587,784,1175], set:[175,122,82],
   maat:[523,784], sekhmet:[196,147,98], isfet:[87,65,44]
 };
 function sound(e,volume){
   if(!audio||audio.state!=="running"||!volume)return;
+  if(e.kind==="hathor")return sistrum(audio,volume,e.ms);
   const freqs=notes[e.kind],duration=e.ms/1000;
   // Filtered noise supplies the snap, sand and cloth behind the pitches.
-  const texture={sobek:[1450,.39,.23],set:[640,0,.8],mumia:[3600,.07,.58],sekhmet:[900,.17,.44],hathor:[6500,.04,.22]}[e.kind];
+  const texture={sobek:[1450,.39,.23],set:[640,0,.8],mumia:[3600,.07,.58],sekhmet:[900,.17,.44]}[e.kind];
   if(texture){
     const [hz,offset,span]=texture;
     const start=audio.currentTime+duration*offset,len=duration*span;
@@ -69,14 +89,16 @@ export function play(canvas,list,base,{budget=Infinity,refresh,done,preview=fals
   const timeline=schedule(list,prefs.mode,reduced?Math.min(340,budget):budget);
   const ctx=canvas.getContext("2d"),ratio=preview?1:canvas.width/(canvas.clientWidth||canvas.width);
   warmArt(base);
-  if(list[0]?.demo){art("heka");art("arqueiro");}
+  if(list[0]?.demo){art(list[0].kind);art("arqueiro");
+    if(list[0].kind==="hathor"){art("mumia");art("servo");}
+  }
   for(const e of list)if(e.sprite)art(e.sprite);
   const start=performance.now(),muted=new Set();
-  let id,finished=false,released=false,lastIdle=-Infinity;
+  let id,stopMusic,finished=false,released=false,lastIdle=-Infinity;
   function restore(){if(!released){released=true;release?.();}}
   function cancel(){
     if(finished)return;
-    finished=true;if(!manual)cancelAnimationFrame(id);
+    finished=true;stopMusic?.();if(!manual)cancelAnimationFrame(id);
     ctx.clearRect(0,0,canvas.width,canvas.height);
     if(preview && list[0]?.demo)paint(ctx,list[0],.999,art,reduced);
     restore();done?.();
@@ -100,7 +122,7 @@ export function play(canvas,list,base,{budget=Infinity,refresh,done,preview=fals
     if(!idle)for(const e of timeline.events){
       if(elapsed<e.start)continue;
       if(!muted.has(e.kind)&&prefs.sound&&(preview||budget>150)){
-        muted.add(e.kind);sound(e,prefs.volume);
+        muted.add(e.kind);stopMusic=sound(e,prefs.volume) || stopMusic;
       }
       paint(ctx,e,(elapsed-e.start)/e.ms,art,reduced);
     }
