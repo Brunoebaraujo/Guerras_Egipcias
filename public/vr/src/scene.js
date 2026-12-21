@@ -1,4 +1,4 @@
-import {cues} from '../game-core/src/match/cues.js';
+import {cues,waitingHekas} from '../game-core/src/match/cues.js';
 import {play,unlock} from '../game-core/src/fx/fxPlayer.js';
 import * as THREE from '../vendor/three.module.min.js';
 import {createCardView,createInspection,createMatchPanel,createOpponentProjection} from './cards.js?v=2.3.0';
@@ -141,11 +141,11 @@ export function createWorld(scene){
       return {...c,point:p?{x:(p.x+1.2)*320,y:(p.z+1.95)*320,w:70}:null,
         mummyReturn:c.mummyReturn?{x:384,y:c.owner?25:551,w:70}:null};
     })};
-    const list=cues(previous,now);previous=now;
-    if(!list.length)return;
+    const list=cues(previous,now),waiting=waitingHekas(previous,now);previous=now;
+    if(!list.length&&!waiting.length){if(player?.waiting.length)player.cancel();return;}
     for(const e of list)if(e.kind==='sekhmet')e.center={x:384,y:288};
     player?.cancel();layer.visible=true;fxTexture.needsUpdate=true;
-    player=play(surface,list,new URL('../../',import.meta.url).href,{budget:760,manual:true,
+    player=play(surface,list,new URL('../../',import.meta.url).href,{budget:760,manual:true,waiting,
       refresh:()=>{const time=performance.now();if(time-lastPaint>32){lastPaint=time;fxTexture.needsUpdate=true;}},
       done:()=>{layer.visible=false;}});
   }

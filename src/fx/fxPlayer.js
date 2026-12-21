@@ -62,27 +62,42 @@ function sound(e,volume){
   });
 }
 
-export function play(canvas,list,base,{budget=Infinity,refresh,done,preview=false,manual=false}={}){
+export function warmArt(base){return art??=loadArt(base);}
+
+export function play(canvas,list,base,{budget=Infinity,refresh,done,preview=false,manual=false,waiting=[],release}={}){
   const prefs=settings(), reduced=prefs.reduced||window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const timeline=schedule(list,prefs.mode,reduced?Math.min(340,budget):budget);
   const ctx=canvas.getContext("2d"),ratio=preview?1:canvas.width/(canvas.clientWidth||canvas.width);
-  art??=loadArt(base);
+  warmArt(base);
+  if(list[0]?.demo){art("heka");art("arqueiro");}
   for(const e of list)if(e.sprite)art(e.sprite);
   const start=performance.now(),muted=new Set();
-  let id,finished=false;
+  let id,finished=false,released=false,lastIdle=-Infinity;
+  function restore(){if(!released){released=true;release?.();}}
   function cancel(){
     if(finished)return;
     finished=true;if(!manual)cancelAnimationFrame(id);
     ctx.clearRect(0,0,canvas.width,canvas.height);
-    done?.();
+    if(preview && list[0]?.demo)paint(ctx,list[0],.999,art,reduced);
+    restore();done?.();
   }
   function tick(now=performance.now()){
     if(finished)return;
     const elapsed=now-start;
-    if(elapsed>=timeline.length){cancel();return;}
+    const idle=elapsed>=timeline.length;
+    if(idle){
+      restore();
+      if(!waiting.length){cancel();return;}
+      if(now-lastIdle<50){if(!manual)id=requestAnimationFrame(tick);return;}
+      lastIdle=now;
+    }
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.save();ctx.scale(ratio,ratio);
-    for(const e of timeline.events){
+    for(const e of waiting){
+      if(!idle && timeline.events.some(x=>x.kind==="heka" && x.uid===e.uid && elapsed<x.start+x.ms))continue;
+      paint(ctx,e,.5,art,reduced);
+    }
+    if(!idle)for(const e of timeline.events){
       if(elapsed<e.start)continue;
       if(!muted.has(e.kind)&&prefs.sound&&(preview||budget>150)){
         muted.add(e.kind);sound(e,prefs.volume);
@@ -92,5 +107,5 @@ export function play(canvas,list,base,{budget=Infinity,refresh,done,preview=fals
     ctx.restore();refresh?.();if(!manual)id=requestAnimationFrame(tick);
   }
   if(!manual)id=requestAnimationFrame(tick);
-  return {cancel,tick,length:timeline.length};
+  return {cancel,tick,waiting,length:timeline.length};
 }
