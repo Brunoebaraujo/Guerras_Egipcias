@@ -12,5 +12,7 @@ dialog.fx-dialog{margin:auto;padding:16px;background:linear-gradient(#132c3b,#07
 .fx-stage{position:relative;aspect-ratio:540/260;background:linear-gradient(#05121c 40%,#144452 50%,#1c1409 60%);margin:12px 0;border-radius:10px;overflow:hidden}
 .fx-stage img{position:absolute;width:13.7%;height:36%;object-fit:cover;transform:translate(-50%,-50%);border:1px solid #cfa762;border-radius:6px}
 .fx-stage canvas{position:absolute;inset:0;width:100%;height:100%}
-.duat-charge::after{content:"";position:absolute;width:18%;aspect-ratio:1;border-radius:50%;top:43%;left:41%;background:radial-gradient(white 10%,#ffe07a 45%,#f90 70%);box-shadow:0 0 9px 3px #ffc436}
+.fx-stage.fx-ka{aspect-ratio:800/670;background:#050b13}
+.fx-ka img{left:27.25%;top:72.54%;width:24%;height:36%}
+.fx-ka canvas{background:#050b13}
 @media(prefers-reduced-motion:reduce){.duat-charge,.duat-pop,.duat-vanish{animation:none!important}}

@@ -1,5 +1,5 @@
 import {test,expect} from "vitest";
-import {schedule} from "./match/cues.js";
+import {schedule,waitingHekas} from "./match/cues.js";
 import {byKey} from "./domain/engine.js";
 import {freshMatch,applyAction} from './match/index.js';
 import {frame,cues} from './match/cues.js';
@@ -65,4 +65,20 @@ test("Múmia sem espaço não voa para a mão",()=>{
   const g=setup(["mumia","sobek"]);
   g.hand[0]=Array.from({length:12},(_,hid)=>({key:"servo",hid}));
   expect(cues(snap(g),snap(step(g)))[1].targets).toHaveLength(0);
+});
+
+test("Heka guarda a orbe até a transferência, inclusive na visão online",()=>{
+  const g=setup(["heka","arqueiro"]);g.board[0].revealed=false;g.queue.unshift(1);
+  const a=step(g),b=step(a);
+  for(const online of [false,true]){
+    const view=s=>snap(online?{...s,pendingBuff:undefined}:s);
+    const first=view(a),idle=view({...a,round:2,lastReveal:null}),next=view({...b,round:2});
+    expect(waitingHekas(view(g),first)).toHaveLength(1);
+    expect(waitingHekas(first,idle)).toHaveLength(1);
+    expect(waitingHekas(idle,next)).toHaveLength(0);
+    const [flight]=cues(idle,next);
+    expect(flight.from.x).toBe(1);expect(flight.targets[0].x).toBe(2);
+    expect(schedule([flight],"cinema",760).length).toBe(760);
+    expect(cues(next,next)).toEqual([]);
+  }
 });

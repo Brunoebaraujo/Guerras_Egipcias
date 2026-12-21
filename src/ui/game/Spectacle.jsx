@@ -1,27 +1,31 @@
 import React,{useLayoutEffect,useEffect,useRef,useState} from "react";
 import {byKey} from "../../domain/engine.js";
-import {frame,cues,durations} from "../../match/cues.js";
-import {play,settings,configure,unlock} from "../../fx/fxPlayer.js";
+import {frame,cues,durations,waitingHekas} from "../../match/cues.js";
+import {play,settings,configure,unlock,warmArt} from "../../fx/fxPlayer.js";
 import "./spectacle.css";
 
 const base=import.meta.env.BASE_URL;
 function point(node){
   if(!node)return null;
   const {left,top,width,height}=node.getBoundingClientRect();
-  return width?{x:left+width/2,y:top+height/2,w:width}:null;
+  const w=node.hasAttribute("data-fx-card")?node.offsetWidth:width;
+  return width?{x:left+width/2,y:top+height/2,w:w||width}:null;
 }
 export function useSpectacle(g,active,fast=false,seat){
+  const [layout,setLayout]=useState(0);
   const previous=useRef(null),player=useRef(null),wait=useRef(0);
   useEffect(()=>{
     if(!active)return;
+    warmArt(base);
     const stop=()=>player.current?.cancel();
-    window.addEventListener("resize",stop);
+    const reposition=()=>{stop();setLayout(n=>n+1);};
+    window.addEventListener("resize",reposition);
     window.addEventListener("pointerdown",unlock);
     window.addEventListener("keydown",unlock);
     return ()=>{
       window.removeEventListener("pointerdown",unlock);
       window.removeEventListener("keydown",unlock);
-      window.removeEventListener("resize",stop);
+      window.removeEventListener("resize",reposition);
       stop();
     };
   },[active]);
@@ -35,10 +39,13 @@ export function useSpectacle(g,active,fast=false,seat){
       const target=point(hand?.querySelector('[data-fx-hid="'+h?.hid+'"]'));
       return target && target.x<innerWidth && target.y<innerHeight ? target : point(hand);
     });
-    const list=cues(previous.current,now);
+    const top=document.querySelector("[data-fx-board]")?.getBoundingClientRect().top||0;
+    for(const c of now.cards)if(c.point)c.point.top=top;
+    const list=cues(previous.current,now),waiting=waitingHekas(previous.current,now);
     previous.current=now;
-    if(!list.length)return;
+    if(!list.length && !waiting.length && !player.current?.waiting.length)return;
     player.current?.cancel();
+    if(!list.length&&!waiting.length)return;
     const canvas=document.createElement("canvas"),dpr=Math.min(devicePixelRatio,1.5);
     canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);
     canvas.style.cssText="position:fixed;inset:0;width:100%;height:100%;z-index:900;pointer-events:none";
@@ -53,9 +60,9 @@ export function useSpectacle(g,active,fast=false,seat){
       }
     }
     player.current=play(canvas,list,base,{budget:fast?100:Number.isInteger(seat)?760:Infinity,
-      done:()=>{canvas.remove();for(const el of hidden)el.style.visibility="";}});
+      waiting,done:()=>canvas.remove(),release:()=>{for(const el of hidden)el.style.visibility="";}});
     wait.current=player.current.length;
-  },[g,active,seat,fast]);
+  },[g,active,seat,fast,layout]);
   return wait;
 }
 
@@ -64,7 +71,7 @@ const pt=(x,y)=>({x,y,w:74}),a=pt(270,194),b=pt(118,194),d=pt(422,194),u=pt(270,
 function demo(kind){
   const first={kind,from:a,targets:[]};
   switch(kind){
-    case "heka":return [first,{...first,transfer:true,targets:[b]}];
+    case "heka":return [{...first,demo:true,targets:[d]}];
     case "hathor":return [{...first,targets:[b]}];
     case "sobek":return [{...first,targets:[pt(177,194),pt(363,194)]}];
     case "mumia":return [{...first,targets:[d],sprite:kind}];
@@ -80,12 +87,13 @@ function Stage({kind,replay}){
   const [settled,settle]=useState(false);
   useEffect(()=>{
     const list=demo(kind);
-    if(kind==='heka'||kind==='bennu')list[0].demoFirst=true;
+    if(kind==='bennu')list[0].demoFirst=true;
     let active=true;
     const player=play(ref.current,list,base,{preview:true,done:()=>{if(active)settle(true);}});
     return ()=>{active=false;player.cancel();};
   },[kind,replay]);
   const list=demo(kind);
+  if(kind==="heka")return <div className="fx-stage fx-ka"><img alt="Heka" src={base+"cartas/256/heka.webp"}/><canvas width="800" height="670" ref={ref} aria-label="Heka abençoa o Arqueiro Núbio"/></div>;
   const cards=[[settled && ["mumia","bennu"].includes(kind)?list.at(-1).targets[0]:a,kind]];
   if(kind==="set")for(const e of list)cards.push([settled?e.targets[0]:e.from,e.sprite]);
   else if(kind==="sekhmet"){

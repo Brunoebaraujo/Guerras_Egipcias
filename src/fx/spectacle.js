@@ -1,3 +1,4 @@
+import {paintHeka} from "./heka.js";
 // All geometry is expressed in card widths, including on the XR table.
 const tau=2*Math.PI, clamp=x=>Math.min(1,Math.max(0,x));
 const palette={
@@ -10,7 +11,7 @@ export function loadArt(base){
     if(!images.has(key)){
       const img=new Image();
       images.set(key,img);
-      if(key==="hands")fetch(base+"fx/heka-hands.webp.b64").then(r=>r.text()).then(s=>{
+      if(key==="ka")fetch(base+"fx/heka-ka.webp.b64").then(r=>r.text()).then(s=>{
         img.src="data:image/webp;base64,"+s.trim();
       }).catch(()=>{});
       else img.src=base+"cartas/256/"+key+".webp";
@@ -18,12 +19,13 @@ export function loadArt(base){
     const img=images.get(key);
     return img.naturalWidth ? img : null;
   }
-  image("hands"); image("mumia");
+  image("ka"); image("mumia");
   return image;
 }
 
 export function paint(c,e,t,image,reduced=false){
   if(t<0||t>=1)return;
+  if(e.kind==="heka" && (!reduced || e.demo || e.waiting))return paintHeka(c,e,t,image,reduced);
   const {kind:k,from:f,targets}=e,w=f.w,color=palette[k],pi=Math.PI;
   const p=clamp(t*1.4), wave=Math.sin(t*pi);
   c.save();
@@ -68,15 +70,6 @@ export function paint(c,e,t,image,reduced=false){
   if(reduced){
     for(const a of [f,...targets])at(a,()=>{ring(.43);glow(.25);});
     c.restore();return;
-  }
-  if(k==="heka"){
-    at(f,()=>{
-      const hands=image("hands");
-      if(hands)c.drawImage(hands,-.88,-.88*hands.height/hands.width,1.76,1.76*hands.height/hands.width);
-      ring(.5*wave,"#ffdf7888");dust(.66*wave);
-      if(!e.transfer)glow(.46*p);
-    });
-    if(e.transfer)trail(f,targets[0],p,.75,()=>{glow(.44);if(p===1)label("+3",-.32);});
   }
   if(k==="sobek"){
     at(f,()=>{c.scale(1,.46);ring(.45+t);ring(.24+t,"#c3fffb");});

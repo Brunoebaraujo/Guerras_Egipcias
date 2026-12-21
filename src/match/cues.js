@@ -2,7 +2,7 @@
 // Positions come from the current layout (DOM or XR table), never the RNG.
 import { byKey, custoDe, ctxOf, power, onEnterBlocked } from "../domain/engine.js";
 
-export const durations = { heka:650, hathor:450, sobek:800, mumia:800, bennu:850, set:700, maat:600, sekhmet:900, isfet:1200 };
+export const durations = { heka:2250, hathor:450, sobek:800, mumia:800, bennu:850, set:700, maat:600, sekhmet:900, isfet:1200 };
 export function frame(g, locate, handPoint) {
   const board = g.board.filter(c=>c.revealed);
   const ctx = ctxOf(g);
@@ -11,6 +11,7 @@ export function frame(g, locate, handPoint) {
     effect:g.effect && { uid:g.effect.uid, kind:g.effect.kind },
     cards:board.map(c=>({
       uid:c.uid, key:c.key, lane:c.lane, owner:c.owner, dead:!!c.dying,
+      waiting:c.key==="heka" && !g.finished && !c.dying && (g.pendingBuff ? !!g.pendingBuff[c.owner] : undefined),
       blocked:byKey[c.key].trigger==="entrar" && onEnterBlocked(c,g.board),
       point:locate(c), power:power(c,ctx), cost:custoDe(c),
       charged:c.mods?.some(m=>m.src==="Heka"),
@@ -18,6 +19,18 @@ export function frame(g, locate, handPoint) {
     })),
     counts:g.hand.map((h,i)=>Number.isInteger(g.seat) && i!==g.seat ? g.oppHand : h.length)
   };
+}
+
+// A filtered online view omits pendingBuff. Remember only public reveals.
+export function waitingHekas(before,now){
+  const source=now.cards.find(c=>c.uid===now.uid);
+  for(const c of now.cards){
+    if(c.waiting!==undefined)continue;
+    const last=before?.cards.find(b=>b.uid===c.uid && b.owner===c.owner && b.key==="heka");
+    c.waiting=source?.uid===c.uid && now.reveal!==before?.reveal ? !c.blocked
+      : !!last?.waiting && !(source?.owner===c.owner && source.charged && now.reveal!==before?.reveal);
+  }
+  return now.cards.filter(c=>c.waiting && c.point).map(c=>({kind:"heka",waiting:true,uid:c.uid,from:c.point,targets:[]}));
 }
 
 export function cues(before, now) {
@@ -41,7 +54,7 @@ export function cues(before, now) {
       add("heka",heka || source,[source.point],{transfer:true});
     }
     if(!source.blocked) {
-      if(key==="heka")add(key,source);
+      if(key==="heka")add(key,source,[],{uid:source.uid});
       if(key==="hathor")add(key,source,hit?.kind==="buff" && hit.uid!==source.uid ? [now.cards.find(c=>c.uid===hit.uid)?.point] : []);
       if(key==="sobek" || key==="isfet" || key==="sekhmet"){
         const guards = key==="sekhmet" ? now.cards.filter(c=>!c.dead && c.cost===1 && old(c.uid) && now.cards.some(a=>a.key==="escudo-anubis" && a.owner===c.owner && !a.dead)).map(c=>c.point).filter(Boolean) : [];
@@ -71,12 +84,12 @@ export function schedule(list,mode="normal",budget=Infinity) {
   let offset=0,end=0;
   const events=list.map(e=>{
     const start=offset + (e.kind==="mumia" || e.ash ? Math.max(0,(end-offset)*.42):0);
-    const ms=durations[e.kind]*ratio;
+    const ms=(e.demo?6100:e.transfer?2500:durations[e.kind])*ratio;
     end=Math.max(end,start+ms);
     if(e.transfer || (e.kind==="bennu" && !e.ash))offset=end*.8;
     if(e.demoFirst)offset=end;
     return {...e,start,ms};
   });
   const scale=end>budget?budget/end:1;
-  return {length:Math.ceil(end*scale),events:events.map(e=>({...e,start:e.start*scale,ms:e.ms*scale}))};
+  return {length:Math.min(budget,Math.ceil(end*scale)),events:events.map(e=>({...e,start:e.start*scale,ms:e.ms*scale}))};
 }
